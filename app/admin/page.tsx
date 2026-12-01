@@ -419,8 +419,8 @@ export default function AdminPage() {
 
             <Card variant="dark">
               <p className="text-scroll-bone-dim/50 text-xs uppercase tracking-wider mb-2">Sender</p>
-              <p className="text-scroll-bone text-sm">Scroll Alignment &lt;onboarding@resend.dev&gt;</p>
-              <p className="text-scroll-bone-dim/40 text-xs mt-1">Upgrade to a custom domain in Resend when you're ready.</p>
+              <p className="text-scroll-bone text-sm">Scroll Alignment &lt;daily@scrollalignment.com&gt;</p>
+              <p className="text-scroll-bone-dim/40 text-xs mt-1">Verified in Resend on scrollalignment.com. Change it with the EMAIL_FROM setting in Vercel.</p>
             </Card>
           </div>
         )}
