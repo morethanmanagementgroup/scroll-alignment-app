@@ -15,6 +15,7 @@ import { getAdminClient, requirePaidUser, updateServerFields } from '@/lib/serve
 import { buildDailyScrollEmail } from '@/lib/email/dailyScrollEmail'
 import { generateDailyScrollTemplate } from '@/lib/scrollEngine'
 import type { User, DailyScroll } from '@/lib/types'
+import { APP_URL, EMAIL_FROM } from '@/lib/siteConfig'
 
 export const dynamic = 'force-dynamic'
 
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
     }
     await updateServerFields(auth.user.id, { emailSendLog: [...recent, new Date(now).toISOString()] })
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://scroll-alignment.vercel.app'
+    const appUrl = APP_URL
     const today  = new Date().toISOString().split('T')[0]
     const apiKey = process.env.RESEND_API_KEY
 
@@ -89,7 +90,7 @@ export async function POST(req: NextRequest) {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Scroll Alignment <onboarding@resend.dev>',
+        from: EMAIL_FROM,
         to: [toEmail],
         subject,
         html,

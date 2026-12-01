@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { stripe } from '@/lib/stripe'
+import { APP_URL } from '@/lib/siteConfig'
 
-const APP_URL = process.env.NEXT_PUBLIC_APP_URL || 'https://scroll-alignment-app.vercel.app'
 const REFERRAL_COUPON_ID = 'SCROLL_REF_10'
 
 /** Ensure the 10% referral coupon exists in Stripe */

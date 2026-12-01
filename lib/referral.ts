@@ -32,7 +32,7 @@ export function clearReferralCode(): void {
 
 /** Build the full referral link for a code */
 export function buildReferralLink(code: string): string {
-  const base = process.env.NEXT_PUBLIC_APP_URL || 'https://scroll-alignment-app.vercel.app'
+  const base = process.env.NEXT_PUBLIC_APP_URL || 'https://scrollalignment.com'
   return `${base}?ref=${code}`
 }
 

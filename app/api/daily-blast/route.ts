@@ -10,6 +10,7 @@ import { getAdminClient } from '@/lib/server/auth'
 import { buildDailyScrollEmail } from '@/lib/email/dailyScrollEmail'
 import { generateDailyScrollTemplate, generateDailyScrollAdminCurated } from '@/lib/scrollEngine'
 import type { User, DailyScroll, AdminDailyTheme } from '@/lib/types'
+import { APP_URL, EMAIL_FROM } from '@/lib/siteConfig'
 
 export const dynamic = 'force-dynamic'
 
@@ -34,7 +35,7 @@ async function sendScrollEmail(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        from: 'Scroll Alignment <onboarding@resend.dev>',
+        from: EMAIL_FROM,
         to: [toEmail],
         subject,
         html,
@@ -61,7 +62,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://scroll-alignment.vercel.app'
+  const appUrl = APP_URL
   const today  = new Date().toISOString().split('T')[0]
 
   let sent = 0
