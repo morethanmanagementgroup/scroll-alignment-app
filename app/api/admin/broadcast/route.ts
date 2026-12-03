@@ -23,7 +23,7 @@ function render(text: string, list: string, unsub: string) {
   const brand = list.startsWith('brainz') ? 'BEYOND THE BRAINZ' : 'SCROLL ALIGNMENT'
   return emailShell(paras, {
     brand,
-    footer: `<p style="font-size:12px;line-height:1.6;color:#7A7468;margin-top:36px">You’re receiving this because you joined a list at scrollalignment.com and agreed to updates. <a href="${unsub}" style="color:#7A7468">Unsubscribe</a>.</p>`,
+    footer: `<p style="font-size:12px;line-height:1.6;color:#7A7468;margin-top:36px">You’re receiving this because you joined a list at scrollalignment.com and agreed to updates. <a href="${unsub}" style="color:#7A7468">Unsubscribe</a>.${process.env.MAILING_ADDRESS ? `<br>${escapeHtml(process.env.MAILING_ADDRESS)}` : ''}</p>`,
   })
 }
 
@@ -89,6 +89,8 @@ export async function POST(req: NextRequest) {
   if (b.action === 'send') {
     if (b.confirm !== 'SEND') return NextResponse.json({ error: 'Type SEND to confirm' }, { status: 400 })
     if (!bc.test_sent_at) return NextResponse.json({ error: 'Send yourself a test first' }, { status: 400 })
+    // CAN-SPAM: marketing email must show a valid postal address.
+    if (!process.env.MAILING_ADDRESS) return NextResponse.json({ error: 'Add the business mailing address (MAILING_ADDRESS in Vercel) before sending marketing email' }, { status: 400 })
     // Claim the send atomically so a double click can't send twice.
     const { data: claimed } = await db.from('email_broadcasts').update({ sent_at: new Date().toISOString() }).eq('id', bc.id).is('sent_at', null).select('id')
     if (!claimed?.length) return NextResponse.json({ error: 'Already sent' }, { status: 400 })
