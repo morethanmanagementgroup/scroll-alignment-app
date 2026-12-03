@@ -21,6 +21,7 @@ const NAV_FREE = [
   { href: '/snapshot', label: 'My Snapshot',      icon: '◆' },
   { href: '/unlock',   label: 'Unlock Full Scroll', icon: '✦' },
   { href: '/settings', label: 'Settings',          icon: '⌘' },
+  { href: '/account',  label: 'Account & Billing', icon: '◎' },
 ]
 
 interface MobileNavProps {

@@ -16,6 +16,7 @@ import { buildDailyScrollEmail } from '@/lib/email/dailyScrollEmail'
 import { generateDailyScrollTemplate } from '@/lib/scrollEngine'
 import type { User, DailyScroll } from '@/lib/types'
 import { APP_URL, EMAIL_FROM } from '@/lib/siteConfig'
+import { unsubscribeHeaders, unsubscribeUrl } from '@/lib/server/email'
 
 export const dynamic = 'force-dynamic'
 
@@ -72,7 +73,8 @@ export async function POST(req: NextRequest) {
     const scroll: DailyScroll = generateDailyScrollTemplate(user, today)
 
     // Build HTML email
-    const html = buildDailyScrollEmail(user, scroll, appUrl)
+    const unsub = unsubscribeUrl('daily', userId)
+    const html = buildDailyScrollEmail(user, scroll, appUrl, unsub)
 
     // Build subject
     const dateLabel = new Date(today + 'T12:00:00').toLocaleDateString('en-US', {
@@ -94,6 +96,7 @@ export async function POST(req: NextRequest) {
         to: [toEmail],
         subject,
         html,
+        headers: unsubscribeHeaders(unsub),
         tags: [
           { name: 'type', value: testMode ? 'test-scroll' : 'daily-scroll' },
           { name: 'userId', value: userId },

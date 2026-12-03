@@ -1,0 +1,92 @@
+// ============================================================
+// Image & media registry — every photograph on the marketing
+// pages is referenced here by slot id, never hard-coded in a page.
+//
+// To place an approved Higgsfield asset:
+//   1. Put the file in public/images/<brand>/ (or a CDN URL).
+//   2. Set `src` (and `mobileSrc` for heroes) on its slot below.
+//   3. Set `approved: true` once the founder has signed off.
+// Unapproved or missing assets render a labelled placeholder, so an
+// unreviewed image can never appear on the live site by accident.
+// Headlines are never baked into the artwork; text is laid over in code.
+// ============================================================
+
+export type Ratio = '21/9' | '16/9' | '4/5' | '9/16' | '3/4' | '1/1'
+
+export interface MediaAsset {
+  id: string
+  /** Reference name from the creative team (file naming convention). */
+  assetName?: string
+  src?: string
+  /** Separate portrait composition for phones (heroes). */
+  mobileSrc?: string
+  /** Optional video (mp4/webm) for cinematic slots. */
+  videoSrc?: string
+  poster?: string
+  alt: string
+  ratio: Ratio
+  mobileRatio?: Ratio
+  approved: boolean
+  /** Shown on provisional renderings, e.g. "Concept — not the final printed product". */
+  conceptNote?: string
+}
+
+export const MEDIA: Record<string, MediaAsset> = {
+  // ── Scroll Alignment ─────────────────────────────────────
+  'scroll.hero': {
+    id: 'scroll.hero',
+    alt: 'A quiet night sky over an open horizon',
+    ratio: '21/9',
+    mobileRatio: '9/16',
+    approved: false,
+  },
+  'scroll.daily': { id: 'scroll.daily', alt: 'Morning light across an open journal', ratio: '4/5', approved: false },
+  'scroll.map': { id: 'scroll.map', alt: 'Astrocartography lines across a world map', ratio: '16/9', approved: false },
+  'scroll.journal': { id: 'scroll.journal', alt: 'Hands writing in a journal at dawn', ratio: '4/5', approved: false },
+
+  // ── Beyond the Brainz ────────────────────────────────────
+  'brainz.hero': {
+    id: 'brainz.hero',
+    assetName: 'BTB_WEB_HeroArrival_2026-12-03_V1',
+    alt: 'Brainz arriving on Earth, cinematic wide frame',
+    ratio: '21/9',
+    mobileRatio: '9/16',
+    approved: false,
+  },
+  'brainz.portrait': {
+    id: 'brainz.portrait',
+    assetName: 'BTB_WEB_MeetBrainzPortrait_2026-12-03_V1',
+    alt: 'Editorial portrait of Brainz, deep brown skin and sapphire-blue eyes',
+    ratio: '4/5',
+    approved: false,
+  },
+  'brainz.partnership': {
+    id: 'brainz.partnership',
+    assetName: 'BTB_WEB_MeetBrainzPortrait_2026-12-03_V1',
+    alt: 'Portrait of Brainz, creative partner of Scroll Alignment',
+    ratio: '4/5',
+    approved: false,
+  },
+  'brainz.studios': { id: 'brainz.studios', alt: 'Brainz Studios film still', ratio: '16/9', approved: false },
+  'brainz.diaries.1': { id: 'brainz.diaries.1', alt: 'Earth Diaries photograph', ratio: '4/5', approved: false },
+  'brainz.diaries.2': { id: 'brainz.diaries.2', alt: 'Earth Diaries photograph', ratio: '16/9', approved: false },
+  'brainz.diaries.3': { id: 'brainz.diaries.3', alt: 'Earth Diaries photograph', ratio: '4/5', approved: false },
+
+  // ── Brainz 365 ──────────────────────────────────────────
+  'brainz365.cover': {
+    id: 'brainz365.cover',
+    assetName: 'BTB_WEB_Brainz365Journal_2026-12-03_V1',
+    alt: 'Brainz 365, The Scroll Alignment Journal, cover',
+    ratio: '4/5',
+    approved: false,
+    conceptNote: 'Concept rendering. Not the final manufactured product.',
+  },
+  'brainz365.sample.1': { id: 'brainz365.sample.1', alt: 'Brainz 365 sample page', ratio: '3/4', approved: false },
+  'brainz365.sample.2': { id: 'brainz365.sample.2', alt: 'Brainz 365 sample page', ratio: '3/4', approved: false },
+  'brainz365.sample.3': { id: 'brainz365.sample.3', alt: 'Brainz 365 sample page', ratio: '3/4', approved: false },
+  'brainz365.lifestyle': { id: 'brainz365.lifestyle', alt: 'Brainz 365 journal in use', ratio: '4/5', approved: false },
+}
+
+export function media(id: string): MediaAsset {
+  return MEDIA[id] ?? { id, alt: '', ratio: '16/9', approved: false }
+}

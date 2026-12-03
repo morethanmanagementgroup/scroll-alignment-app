@@ -37,7 +37,7 @@ function assignmentBlock(label: string, icon: string, content: string): string {
     </td>`
 }
 
-export function buildDailyScrollEmail(user: User, scroll: DailyScroll, appUrl: string): string {
+export function buildDailyScrollEmail(user: User, scroll: DailyScroll, appUrl: string, oneClickUnsubUrl?: string): string {
   const archetype = getArchetype(user.lifePathNumber)
   const dateFormatted = formatEmailDate(scroll.date)
   const dashboardUrl = `${appUrl}/dashboard`
@@ -177,7 +177,7 @@ export function buildDailyScrollEmail(user: User, scroll: DailyScroll, appUrl: s
             ${user.chineseElement} ${user.chineseZodiac}
           </p>
           <p style="margin:0;font-size:10px;color:#B8B0A4;opacity:0.3;">
-            <a href="${unsubUrl}" style="color:#B8B0A4;text-decoration:underline;">Manage email preferences</a>
+            <a href="${unsubUrl}" style="color:#B8B0A4;text-decoration:underline;">Manage email preferences</a>${oneClickUnsubUrl ? ` &nbsp;·&nbsp; <a href="${oneClickUnsubUrl}" style="color:#B8B0A4;text-decoration:underline;">Unsubscribe</a>` : ''}
             &nbsp;·&nbsp; Scroll Alignment
           </p>
         </td></tr>

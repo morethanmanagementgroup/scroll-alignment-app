@@ -11,6 +11,7 @@ import { buildDailyScrollEmail } from '@/lib/email/dailyScrollEmail'
 import { generateDailyScrollTemplate, generateDailyScrollAdminCurated } from '@/lib/scrollEngine'
 import type { User, DailyScroll, AdminDailyTheme } from '@/lib/types'
 import { APP_URL, EMAIL_FROM } from '@/lib/siteConfig'
+import { unsubscribeHeaders, unsubscribeUrl } from '@/lib/server/email'
 
 export const dynamic = 'force-dynamic'
 
@@ -20,7 +21,8 @@ async function sendScrollEmail(
   toEmail: string,
   toName: string,
   html: string,
-  date: string
+  date: string,
+  headers?: Record<string, string>
 ): Promise<boolean> {
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return false
@@ -39,6 +41,7 @@ async function sendScrollEmail(
         to: [toEmail],
         subject,
         html,
+        headers,
         tags: [{ name: 'type', value: 'daily-scroll' }],
       }),
     })
@@ -121,10 +124,11 @@ export async function GET(req: NextRequest) {
           : generateDailyScrollTemplate(user, today)
 
         // Build the HTML email
-        const html = buildDailyScrollEmail(user, scroll, appUrl)
+        const unsub = unsubscribeUrl('daily', row.id)
+        const html = buildDailyScrollEmail(user, scroll, appUrl, unsub)
 
         // Send via Resend
-        const ok = await sendScrollEmail(toEmail, user.firstName, html, today)
+        const ok = await sendScrollEmail(toEmail, user.firstName, html, today, unsubscribeHeaders(unsub))
         if (ok) {
           sent++
         } else {

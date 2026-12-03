@@ -75,6 +75,7 @@ export default function Header({ isPaid = false }: HeaderProps) {
               <NavLink href="/map" label="My Map" current={pathname} />
               <NavLink href="/library" label="Library" current={pathname} />
               <NavLink href="/settings" label="Settings" current={pathname} />
+              <NavLink href="/account" label="Account" current={pathname} />
               <button
                 onClick={handleSignOut}
                 className="text-scroll-bone-dim/50 hover:text-scroll-bone-dim transition-colors text-sm"
@@ -87,6 +88,7 @@ export default function Header({ isPaid = false }: HeaderProps) {
               <NavLink href="/snapshot" label="My Snapshot" current={pathname} />
               <NavLink href="/unlock" label="Unlock Full Scroll" current={pathname} />
               <NavLink href="/settings" label="Settings" current={pathname} />
+              <NavLink href="/account" label="Account" current={pathname} />
               <button
                 onClick={handleSignOut}
                 className="text-scroll-bone-dim/50 hover:text-scroll-bone-dim transition-colors text-sm"

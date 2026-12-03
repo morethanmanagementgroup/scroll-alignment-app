@@ -66,6 +66,9 @@ export async function POST(req: NextRequest) {
           },
         ],
         metadata,
+        client_reference_id: userId || undefined,
+        // Lets the webhook find the member when this subscription renews, fails or is cancelled.
+        subscription_data: { metadata: { userId: userId || '', sku: 'SA-MEMBER-ANNUAL' } },
         success_url,
         cancel_url,
       })

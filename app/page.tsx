@@ -1,333 +1,303 @@
 import { Suspense } from 'react'
 import Link from 'next/link'
-import Header from '@/components/layout/Header'
+import SiteHeader from '@/components/site/SiteHeader'
+import SiteFooter from '@/components/site/SiteFooter'
+import MediaSlot from '@/components/media/MediaSlot'
+import WaitlistForm from '@/components/site/WaitlistForm'
 import PreviewWidget from '@/components/landing/PreviewWidget'
 import RefCapture from '@/components/landing/RefCapture'
+import { getCatalog } from '@/lib/commerce/server'
+import { formatPrice } from '@/lib/commerce/catalog'
 
-export default function LandingPage() {
+export const revalidate = 300
+
+const SAMPLE_SCROLL = [
+  { label: 'Today’s energy', content: 'Precise, sustained, focused. Today is for the work that needs your full mind.' },
+  { label: 'Spiritual assignment', content: 'Practise honest self-assessment. Not criticism. Assessment. What is working? What is not?' },
+  { label: 'Shadow to watch', content: 'Perfectionism: refining what does not need refinement instead of advancing what does.' },
+  { label: 'Affirmation', content: 'I audit without judgment and adjust without drama.' },
+  { label: 'Journal prompt', content: 'What keeps not working in my life, and what is the actual root cause?' },
+]
+
+export default async function HomePage() {
+  const catalog = await getCatalog()
+  const price = (sku: string) => formatPrice(catalog.find(p => p.sku === sku)?.priceCents ?? 0)
+
   return (
-    <div className="bg-scroll-black text-scroll-bone">
-      <Header />
+    <div className="bg-scroll-ink text-scroll-bone">
+      <SiteHeader variant="scroll" />
       <Suspense fallback={null}><RefCapture /></Suspense>
 
-      {/* ── HERO ─────────────────────────────────────────────────────── */}
-      <section className="relative min-h-screen flex flex-col items-center justify-center px-6 pt-24 pb-16 overflow-hidden">
-        {/* Background orbs */}
-        <div className="orb orb-gold w-[500px] h-[500px] top-10 left-1/2 -translate-x-1/2 opacity-20" />
-        <div className="orb orb-purple w-72 h-72 bottom-20 right-10 opacity-15" />
+      <main id="main">
+        {/* 1 ── HERO ───────────────────────────────────────────── */}
+        <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
+          <div className="absolute inset-0 -z-10">
+            <MediaSlot slot="scroll.hero" fill priority />
+            <div className="absolute inset-0 bg-gradient-to-t from-scroll-ink via-scroll-ink/70 to-scroll-ink/30" />
+            <div className="celestial-ring left-1/2 top-[38%] h-[56vmin] w-[56vmin] -translate-x-1/2 -translate-y-1/2" />
+            <div className="celestial-ring left-1/2 top-[38%] h-[84vmin] w-[84vmin] -translate-x-1/2 -translate-y-1/2 opacity-60" />
+          </div>
+          <div className="mx-auto w-full max-w-7xl px-5 pb-20 pt-40 md:px-8 md:pb-28">
+            <p className="eyebrow reveal text-scroll-gold">Scroll Alignment</p>
+            <h1 className="reveal mt-6 max-w-4xl font-display text-[3.4rem] font-light leading-[0.95] tracking-[-0.01em] sm:text-7xl md:text-8xl lg:text-[8.5rem]">
+              Remember<br />who you are.
+            </h1>
+            <p className="reveal mt-8 max-w-xl text-[17px] leading-relaxed text-scroll-bone-dim md:text-lg" style={{ animationDelay: '120ms' }}>
+              Discover your personal blueprint, align your mind, body and spirit, and reconnect with the person you were always meant to become.
+            </p>
+            <div className="reveal mt-10 flex flex-col gap-3 sm:flex-row sm:gap-4" style={{ animationDelay: '220ms' }}>
+              <Link href="#birth-code" className="btn-gold">Discover Your Birth Code</Link>
+              <Link href="#platform" className="btn-ghost">Explore Scroll Alignment</Link>
+            </div>
+          </div>
+        </section>
 
-        <div className="relative z-10 w-full max-w-5xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-
-            {/* Left — identity-first copy */}
-            <div className="animate-fade-in">
-              <p className="text-scroll-gold/50 tracking-[0.4em] text-xs uppercase mb-6">
-                Scroll Alignment
-              </p>
-              <h1 className="font-serif text-4xl md:text-5xl lg:text-6xl leading-[1.1] mb-6">
-                You've done the<br />
-                inner work.<br />
-                Built the thing.<br />
-                <span className="gold-text">Still something's<br />off-frequency.</span>
-              </h1>
-              <p className="text-scroll-bone-dim text-base md:text-lg leading-relaxed mb-4">
-                Most alignment tools were built for people still figuring out who they are.
-                You already know. What you need is a system that operates at your actual level.
-              </p>
-              <p className="text-scroll-bone-dim/60 text-sm leading-relaxed mb-8">
-                Scroll Alignment reads the codes written in your birth — life path, Chinese zodiac,
-                elemental nature — cross-references them with your current season, and runs them
-                forward into your daily work and life.
-              </p>
-              <div className="flex items-center gap-4 text-xs text-scroll-bone-dim/40 tracking-widest uppercase">
-                <span>◆ Numerology</span>
-                <span>◆ Chinese Astrology</span>
-                <span>◆ Daily Alignment</span>
+        {/* 2 ── INTRODUCTION ───────────────────────────────────── */}
+        <section id="platform" className="scroll-mt-20 px-5 py-28 md:px-8 md:py-40">
+          <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-12">
+            <p className="eyebrow text-scroll-gold/80 md:col-span-3">The platform</p>
+            <div className="md:col-span-9">
+              <h2 className="font-display text-4xl font-light leading-[1.1] md:text-6xl">
+                Not a horoscope. Not a personality test. A daily practice built from the codes already written in you.
+              </h2>
+              <div className="mt-12 grid gap-10 text-[15px] leading-relaxed text-scroll-bone-dim md:grid-cols-2">
+                <p>
+                  Scroll Alignment reads your birth code, the life path, zodiac and elemental nature you were born with, and cross-references it with the season you are in now.
+                </p>
+                <p>
+                  Then it turns that into something you can live: a personal reading, a Daily Scroll each morning, a private journal, and a map of where on Earth you feel most aligned.
+                </p>
               </div>
             </div>
-
-            {/* Right — Preview Widget */}
-            <div className="animate-slide-up">
-              <PreviewWidget />
-            </div>
-
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── TWO WORLDS, ONE PERSON ──────────────────────────────────── */}
-      <section className="py-24 px-6 bg-scroll-deep">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-scroll-gold/50 tracking-widest text-xs uppercase mb-4">Who This Is For</p>
-            <h2 className="font-serif text-4xl md:text-5xl mb-4">
-              Both live inside you.
-            </h2>
-            <p className="text-scroll-bone-dim max-w-xl mx-auto">
-              Most people have to choose between the spiritual and the strategic.
-              Your Scroll doesn't make you choose.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-4 mb-12">
-            {/* The Seeker */}
-            <div className="scroll-card p-8">
-              <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-4">The Seeker</p>
-              <ul className="space-y-3 text-scroll-bone-dim text-sm leading-relaxed">
+        {/* 3 ── BIRTH CODE ─────────────────────────────────────── */}
+        <section id="birth-code" className="scroll-mt-20 border-t border-scroll-border/60 bg-scroll-black px-5 py-28 md:px-8 md:py-36">
+          <div className="mx-auto grid max-w-7xl items-center gap-16 lg:grid-cols-2">
+            <div>
+              <p className="eyebrow text-scroll-gold/80">Your birth code</p>
+              <h2 className="mt-6 font-display text-4xl font-light leading-tight md:text-6xl">The original signal you were born with.</h2>
+              <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-scroll-bone-dim">
+                Enter your name and birth date to see your life path number, Chinese zodiac, element and core archetype. Calculated, not guessed, and free to begin.
+              </p>
+              <dl className="mt-12 grid max-w-lg grid-cols-2 gap-x-8 gap-y-6 border-t border-scroll-border pt-8 text-sm">
                 {[
-                  'You\'ve studied astrology, human design, or numerology — and wanted something deeper.',
-                  'You track your energy cycles and know your seasons before others name them.',
-                  'You\'ve done shadow work, therapy, or deep inner inquiry — and you\'re still going.',
-                  'You want a daily practice that matches the depth of the questions you\'re actually asking.',
-                ].map((item, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="text-scroll-gold/40 mt-0.5 flex-shrink-0">◆</span>
-                    <span>{item}</span>
-                  </li>
+                  ['Life path', 'Your core direction'],
+                  ['Chinese zodiac', 'Your instinctive nature'],
+                  ['Element', 'How your energy moves'],
+                  ['Archetype', 'Strength and shadow'],
+                ].map(([k, v]) => (
+                  <div key={k}>
+                    <dt className="font-display text-xl text-scroll-bone">{k}</dt>
+                    <dd className="mt-1 text-scroll-bone-dim">{v}</dd>
+                  </div>
                 ))}
+              </dl>
+              <p className="mt-10 text-[13px] text-scroll-bone-dim/80">
+                Your full 18-section reading is {price('SA-READING')}, or included with membership.
+              </p>
+            </div>
+            <PreviewWidget />
+          </div>
+        </section>
+
+        {/* 4 ── DAILY SCROLL ───────────────────────────────────── */}
+        <section id="daily-scroll" className="scroll-mt-20 px-5 py-28 md:px-8 md:py-40">
+          <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <p className="eyebrow text-scroll-gold/80">The Daily Scroll</p>
+              <h2 className="mt-6 font-display text-4xl font-light leading-tight md:text-6xl">Every morning, a page written for you.</h2>
+              <p className="mt-6 text-[15px] leading-relaxed text-scroll-bone-dim">
+                Today’s theme, a spiritual assignment, the shadow to watch, a power move, an affirmation and a journal prompt, shaped by your birth code and your current focus.
+              </p>
+              <div className="mt-12 hidden lg:block"><MediaSlot slot="scroll.daily" sizes="(min-width:1024px) 40vw, 100vw" /></div>
+            </div>
+            <article className="lg:col-span-6 lg:col-start-7" aria-label="Sample Daily Scroll">
+              <div className="border-y border-scroll-border py-6">
+                <p className="eyebrow text-scroll-bone-dim/70">Sample · Thursday</p>
+                <p className="mt-2 font-display text-3xl">Refinement &amp; problem-solving</p>
+              </div>
+              <dl>
+                {SAMPLE_SCROLL.map(s => (
+                  <div key={s.label} className="grid gap-2 border-b border-scroll-border/70 py-6 sm:grid-cols-[11rem_1fr]">
+                    <dt className="eyebrow pt-1 text-scroll-gold/70">{s.label}</dt>
+                    <dd className="text-[15px] leading-relaxed text-scroll-bone-dim">{s.content}</dd>
+                  </div>
+                ))}
+              </dl>
+              <p className="mt-6 text-[12px] text-scroll-bone-dim/70">A general sample. Your Scroll is generated from your own life path, zodiac and focus.</p>
+            </article>
+          </div>
+        </section>
+
+        {/* 5 ── MIND · BODY · SPIRIT ───────────────────────────── */}
+        <section className="border-t border-scroll-border/60 bg-scroll-black px-5 py-28 md:px-8 md:py-36">
+          <div className="mx-auto max-w-7xl">
+            <div className="rule-mark eyebrow mx-auto max-w-md">✦</div>
+            <h2 className="mx-auto mt-10 max-w-3xl text-center font-display text-4xl font-light leading-tight md:text-6xl">Mind, body and spirit, aligned in one practice.</h2>
+            <div className="mt-20 grid divide-y divide-scroll-border md:grid-cols-3 md:divide-x md:divide-y-0">
+              {[
+                ['Mind', 'Reflection prompts and shadow work that help you see your patterns clearly, and choose differently.'],
+                ['Body', 'Daily intentions and morning and evening routines that bring your energy back into rhythm.'],
+                ['Spirit', 'Assignments, affirmations and a growing library for your connection to something greater.'],
+              ].map(([t, d]) => (
+                <div key={t} className="px-0 py-10 md:px-10 md:py-0 first:md:pl-0 last:md:pr-0">
+                  <h3 className="font-display text-3xl italic text-scroll-gold">{t}</h3>
+                  <p className="mt-4 text-[15px] leading-relaxed text-scroll-bone-dim">{d}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 6 ── MY MAP ─────────────────────────────────────────── */}
+        <section id="my-map" className="scroll-mt-20 px-5 py-28 md:px-8 md:py-40">
+          <div className="mx-auto max-w-7xl">
+            <div className="grid gap-10 md:grid-cols-12 md:items-end">
+              <div className="md:col-span-6">
+                <p className="eyebrow text-scroll-gold/80">My Map · Astrocartography</p>
+                <h2 className="mt-6 font-display text-4xl font-light leading-tight md:text-6xl">Where on Earth do you come alive?</h2>
+              </div>
+              <p className="text-[15px] leading-relaxed text-scroll-bone-dim md:col-span-5 md:col-start-8">
+                My Map draws the planetary lines of your birth moment across the globe and shows how close each city sits to them, so you can explore places through the lens of your chart.
+              </p>
+            </div>
+            <div className="mt-14"><MediaSlot slot="scroll.map" sizes="(min-width:1280px) 1200px, 100vw" /></div>
+          </div>
+        </section>
+
+        {/* 7 ── JOURNALING ─────────────────────────────────────── */}
+        <section className="border-t border-scroll-border/60 bg-scroll-black px-5 py-28 md:px-8 md:py-36">
+          <div className="mx-auto grid max-w-7xl items-center gap-16 md:grid-cols-2">
+            <MediaSlot slot="scroll.journal" sizes="(min-width:768px) 50vw, 100vw" />
+            <div>
+              <p className="eyebrow text-scroll-gold/80">Journaling &amp; transformation</p>
+              <h2 className="mt-6 font-display text-4xl font-light leading-tight md:text-6xl">Small honest pages become a different life.</h2>
+              <ul className="mt-10 space-y-6 text-[15px] leading-relaxed text-scroll-bone-dim">
+                <li><span className="font-display text-xl text-scroll-bone">Morning, afternoon and evening check-ins</span><br />Name your energy, set an intention, and close each day with reflection.</li>
+                <li><span className="font-display text-xl text-scroll-bone">Streaks and a calendar of your practice</span><br />See your consistency grow, one day at a time.</li>
+                <li><span className="font-display text-xl text-scroll-bone">Private by design</span><br />Your journal entries are yours. They are never shared or published.</li>
               </ul>
             </div>
+          </div>
+        </section>
 
-            {/* The Builder */}
-            <div className="scroll-card p-8">
-              <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-4">The Builder</p>
-              <ul className="space-y-3 text-scroll-bone-dim text-sm leading-relaxed">
-                {[
-                  'You\'re building something real — a business, a body of work, a creative practice.',
-                  'You think in systems, but the best system you\'ve built is the one for external output.',
-                  'You want a daily operating structure rooted in purpose — not just productivity.',
-                  'You\'re done with generic frameworks. You\'re ready for one that starts with you.',
-                ].map((item, i) => (
-                  <li key={i} className="flex gap-3">
-                    <span className="text-scroll-gold/40 mt-0.5 flex-shrink-0">◆</span>
-                    <span>{item}</span>
-                  </li>
-                ))}
+        {/* 8 ── MEMBERSHIP ─────────────────────────────────────── */}
+        <section id="membership" className="scroll-mt-20 px-5 py-28 md:px-8 md:py-40">
+          <div className="mx-auto max-w-5xl text-center">
+            <p className="eyebrow text-scroll-gold/80">Membership</p>
+            <h2 className="mt-6 font-display text-4xl font-light leading-tight md:text-6xl">Begin free. Go deeper when you’re ready.</h2>
+          </div>
+          <div className="mx-auto mt-16 grid max-w-5xl border border-scroll-border md:grid-cols-2">
+            <div className="p-8 md:p-12">
+              <p className="eyebrow text-scroll-bone-dim">Full reading</p>
+              <p className="mt-4 font-display text-6xl">{price('SA-READING')}</p>
+              <p className="mt-1 text-[13px] text-scroll-bone-dim">one time</p>
+              <ul className="mt-8 space-y-3 text-[14px] text-scroll-bone-dim">
+                <li>Your complete 18-section birth-code reading</li>
+                <li>Strength, shadow, money, relationship and body patterns</li>
+                <li>Personal routines and a 30-day alignment plan</li>
               </ul>
+              <Link href="/onboarding" className="btn-ghost mt-10 w-full">Get my reading</Link>
+            </div>
+            <div className="border-t border-scroll-border bg-scroll-charcoal/60 p-8 md:border-l md:border-t-0 md:p-12">
+              <p className="eyebrow text-scroll-gold">Annual membership</p>
+              <p className="mt-4 font-display text-6xl">{price('SA-MEMBER-ANNUAL')}</p>
+              <p className="mt-1 text-[13px] text-scroll-bone-dim">per year</p>
+              <ul className="mt-8 space-y-3 text-[14px] text-scroll-bone-dim">
+                <li>Everything in the full reading</li>
+                <li>Your personalized Daily Scroll, every day</li>
+                <li>Journal, routines, streaks and calendar</li>
+                <li>My Map astrocartography</li>
+              </ul>
+              <Link href="/onboarding" className="btn-gold mt-10 w-full">Become a member</Link>
             </div>
           </div>
+          <p className="mx-auto mt-6 max-w-5xl text-center text-[12px] leading-relaxed text-scroll-bone-dim/80">
+            Membership renews automatically each year at the then-current price until you cancel. Cancel any time from your account; access continues to the end of the paid year. Taxes may apply. See <Link href="/legal/subscriptions" className="underline underline-offset-2">subscription terms</Link>.
+          </p>
+        </section>
 
-          {/* Convergence */}
-          <div className="scroll-card-gold p-8 md:p-10 text-center max-w-2xl mx-auto">
-            <p className="text-scroll-gold text-3xl mb-4">✦</p>
-            <p className="font-serif text-2xl md:text-3xl mb-4 leading-snug">
-              "You finish the business meeting<br className="hidden md:block" /> and still ask the existential question."
-            </p>
-            <p className="text-scroll-bone-dim text-sm leading-relaxed">
-              Your Scroll addresses both. Every day. In the same breath.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── WHAT YOU'RE ACTUALLY GETTING ────────────────────────────── */}
-      <section className="py-24 px-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-scroll-gold/50 tracking-widest text-xs uppercase mb-4">The System</p>
-            <h2 className="font-serif text-4xl md:text-5xl mb-4">
-              Not a horoscope.<br />Not a personality test.
-            </h2>
-            <p className="text-scroll-bone-dim max-w-xl mx-auto">
-              A personal operating system — built from the codes already embedded in your birth,
-              refined by your current season, delivered daily.
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6">
-            {[
-              {
-                icon: '◆',
-                title: 'Your Birth Code',
-                desc: 'Life Path number, Chinese zodiac, elemental nature, and core archetype — the original signal you were born with. Calculated. Not guessed.',
-              },
-              {
-                icon: '◉',
-                title: 'Your Current Season',
-                desc: 'Where you are right now — your personal year, active focus, and current intention — cross-referenced with your birth code and translated into direction.',
-              },
-              {
-                icon: '✦',
-                title: 'Your Daily Scroll',
-                desc: 'Every morning: today\'s theme, business assignment, spiritual assignment, shadow to watch, power move, affirmation, and journal prompt. Built for you. Not a template.',
-              },
-            ].map(item => (
-              <div key={item.title} className="scroll-card p-8 hover:border-scroll-gold/30 transition-colors">
-                <div className="text-scroll-gold text-2xl mb-5">{item.icon}</div>
-                <h3 className="font-serif text-xl mb-3">{item.title}</h3>
-                <p className="text-scroll-bone-dim text-sm leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ── SAMPLE DAILY SCROLL ─────────────────────────────────────── */}
-      <section className="py-24 px-6 bg-scroll-deep">
-        <div className="max-w-3xl mx-auto">
-          <div className="text-center mb-12">
-            <p className="text-scroll-gold/50 tracking-widest text-xs uppercase mb-4">What a Daily Scroll Looks Like</p>
-            <h2 className="font-serif text-4xl mb-3">The journal prompt you'll actually sit with.</h2>
-            <p className="text-scroll-bone-dim text-sm">The shadow pattern you've been circling for years — named, clearly, finally.</p>
-          </div>
-          <div className="scroll-card p-8 md:p-10 space-y-6">
-            <div className="text-center border-b border-scroll-border pb-6">
-              <p className="text-scroll-gold/50 text-xs tracking-widest uppercase mb-1">Thursday · Deep Work</p>
-              <h3 className="font-serif text-2xl">Refinement & Problem-Solving</h3>
+        {/* 9 ── BRAINZ PARTNERSHIP ────────────────────────────── */}
+        <section className="brainz-scope bg-brainz-espresso px-5 py-28 text-brainz-bone md:px-8 md:py-36">
+          <div className="mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-12">
+            <div className="md:col-span-5">
+              <MediaSlot slot="brainz.partnership" tone="brainz" sizes="(min-width:768px) 40vw, 100vw" />
             </div>
-            {[
-              { label: "Today's Energy", content: 'Precise, sustained, focused. Today is the day for the work that requires your full mind — not meetings, not admin, not email.' },
-              { label: 'Spiritual Assignment', content: 'Practice honest self-assessment today. Not criticism — assessment. What is working? What is not? Be specific.' },
-              { label: 'Business Assignment', content: 'Identify the highest-leverage, most cognitively demanding task on your list and protect 3 hours for it. Nothing interrupts it.' },
-              { label: 'Shadow to Watch', content: 'Perfectionism — spending the day refining what does not need refinement instead of advancing what does.' },
-              { label: 'Power Move', content: 'Fix the one thing that has been creating friction for more than two weeks. Today. In one hour.' },
-              { label: "Today's Affirmation", content: 'I audit without judgment and adjust without drama. Precision is a form of power.' },
-              { label: 'Journal Prompt', content: 'What is the one thing in my work or life that keeps not working? What is the actual root cause?' },
-            ].map(item => (
-              <div key={item.label}>
-                <p className="text-scroll-gold/50 text-xs tracking-widest uppercase mb-2">{item.label}</p>
-                <p className="text-scroll-bone-dim leading-relaxed text-sm">{item.content}</p>
-              </div>
-            ))}
+            <div className="md:col-span-6 md:col-start-7">
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-brainz-sand">A Scroll Alignment creative partnership</p>
+              <h2 className="mt-6 font-brainz text-6xl leading-none md:text-8xl">Meet Brainz.</h2>
+              <p className="mt-8 max-w-lg text-[16px] leading-relaxed text-brainz-sand">
+                An extraterrestrial perspective on the human experience. Explore consciousness, spirituality and the beautiful absurdity of life on Earth through the eyes of our creative partner.
+              </p>
+              <Link href="/brainz" className="btn-brainz mt-10">Explore Beyond the Brainz</Link>
+            </div>
           </div>
-          <p className="text-scroll-bone-dim/40 text-xs text-center mt-6">
-            This is a general sample. Your Scroll is generated from your specific life path, zodiac, and current focus.
-          </p>
-        </div>
-      </section>
+        </section>
 
-      {/* ── HOW IT WORKS ─────────────────────────────────────────────── */}
-      <section className="py-24 px-6">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-scroll-gold/50 tracking-widest text-xs uppercase mb-4">How It Works</p>
-            <h2 className="font-serif text-4xl md:text-5xl">Three steps. One system.</h2>
-          </div>
-          <div className="space-y-8">
-            {[
-              {
-                num: '01',
-                title: 'Enter your birth data and current season',
-                desc: 'Name, birth date, city, current focus, and intention. Takes 3 minutes. Your life path number, Chinese zodiac, and elemental nature are calculated automatically.',
-              },
-              {
-                num: '02',
-                title: 'Receive your free Scroll Snapshot instantly',
-                desc: 'Your core archetype, primary strength, primary shadow, current season message, affirmation, and action step — free, no payment required. See what the Scroll sees.',
-              },
-              {
-                num: '03',
-                title: 'Unlock your Full Scroll',
-                desc: '18 sections of your complete alignment report — plus daily Scroll access to keep you calibrated morning by morning. One payment. No subscription.',
-              },
-            ].map(step => (
-              <div key={step.num} className="flex gap-6 items-start">
-                <div className="flex-shrink-0 w-14 h-14 scroll-card-gold rounded-full flex items-center justify-center font-serif text-scroll-gold text-sm">
-                  {step.num}
-                </div>
-                <div>
-                  <h3 className="font-serif text-xl mb-2">{step.title}</h3>
-                  <p className="text-scroll-bone-dim leading-relaxed text-sm">{step.desc}</p>
-                </div>
+        {/* 10 ── COLLABORATIVE PRODUCT ────────────────────────── */}
+        <section className="px-5 py-28 md:px-8 md:py-40">
+          <div className="mx-auto grid max-w-7xl items-center gap-16 md:grid-cols-2">
+            <div className="order-2 md:order-1">
+              <p className="eyebrow text-scroll-gold/80">Brainz × Scroll Alignment</p>
+              <h2 className="mt-6 font-display text-4xl font-light leading-tight md:text-6xl">Brainz 365<span className="block text-2xl italic text-scroll-bone-dim md:text-3xl">The Scroll Alignment Journal</span></h2>
+              <p className="mt-6 max-w-md text-[15px] leading-relaxed text-scroll-bone-dim">
+                365 days of remembering who you are. A guided annual journal in four phases: Awakening, Alignment, Mastery and Transcendence.
+              </p>
+              <div className="mt-10 flex flex-col gap-3 sm:flex-row">
+                <Link href="/brainz365" className="btn-gold">Discover the journal</Link>
+                <Link href="/brainz365#waitlist" className="btn-ghost">Join the early-access list</Link>
               </div>
-            ))}
+            </div>
+            <div className="order-1 md:order-2"><MediaSlot slot="brainz365.cover" sizes="(min-width:768px) 50vw, 100vw" /></div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* ── WHAT'S IN THE FULL SCROLL ────────────────────────────────── */}
-      <section className="py-24 px-6 bg-scroll-deep">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <p className="text-scroll-gold/50 tracking-widest text-xs uppercase mb-4">The Full Scroll</p>
-            <h2 className="font-serif text-4xl md:text-5xl mb-4">Everything. $33.</h2>
-            <p className="text-scroll-bone-dim max-w-xl mx-auto">
-              One payment. No subscription. Immediate delivery.
-              Everything your Scroll is built to show you.
+        {/* 11 ── SHOP PREVIEW ─────────────────────────────────── */}
+        <section className="border-t border-scroll-border/60 bg-scroll-black px-5 py-24 md:px-8 md:py-32">
+          <div className="mx-auto max-w-7xl">
+            <div className="flex flex-wrap items-end justify-between gap-6">
+              <div>
+                <p className="eyebrow text-scroll-gold/80">Shop</p>
+                <h2 className="mt-4 font-display text-4xl font-light md:text-5xl">From both houses</h2>
+              </div>
+              <Link href="/shop" className="text-[13px] tracking-wide text-scroll-bone-dim underline-offset-4 hover:text-scroll-bone hover:underline">View the shop →</Link>
+            </div>
+            <div className="mt-12 grid gap-px bg-scroll-border md:grid-cols-3">
+              {[
+                { t: 'Birth-code reading', p: price('SA-READING'), s: 'Available now', h: '/shop/product/birth-code-reading' },
+                { t: 'Scroll Alignment membership', p: `${price('SA-MEMBER-ANNUAL')} / year`, s: 'Available now', h: '/shop/product/scroll-alignment-membership' },
+                { t: 'Brainz 365 journal', p: `From ${price('B365-DIGITAL')}`, s: 'Join the waitlist', h: '/brainz365' },
+              ].map(i => (
+                <Link key={i.t} href={i.h} className="group bg-scroll-black p-8 transition-colors hover:bg-scroll-charcoal">
+                  <p className="eyebrow text-scroll-bone-dim/70">{i.s}</p>
+                  <p className="mt-6 font-display text-3xl group-hover:text-scroll-gold">{i.t}</p>
+                  <p className="mt-2 text-[14px] text-scroll-bone-dim">{i.p}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 12 ── COMMUNITY ────────────────────────────────────── */}
+        <section id="community" className="relative overflow-hidden px-5 py-28 md:px-8 md:py-40">
+          <div className="celestial-ring left-1/2 top-1/2 h-[70vmin] w-[70vmin] -translate-x-1/2 -translate-y-1/2" />
+          <div className="relative mx-auto max-w-2xl text-center">
+            <p className="eyebrow text-scroll-gold/80">Community</p>
+            <h2 className="mt-6 font-display text-4xl font-light leading-tight md:text-6xl">Be here when it opens.</h2>
+            <p className="mx-auto mt-6 max-w-lg text-[15px] leading-relaxed text-scroll-bone-dim">
+              Our public launch is planned for January 1, 2027. Join the list for launch news, early access and the first Brainz 365 previews.
             </p>
           </div>
-
-          <div className="grid md:grid-cols-2 gap-x-8 gap-y-3 mb-12 max-w-3xl mx-auto">
-            {[
-              'Opening Scroll Message',
-              'Full Birth Code Breakdown',
-              'Life Path Deep Breakdown',
-              'Chinese Zodiac Deep Breakdown',
-              'Core Archetype Profile',
-              'Strength Pattern Analysis',
-              'Shadow Pattern Analysis',
-              'Business & Execution Pattern',
-              'Money & Abundance Pattern',
-              'Relationship Pattern',
-              'Body & Discipline Pattern',
-              'Spiritual Assignment',
-              'Current Season of Growth',
-              'Recommended Colors & Frequencies',
-              'Personalized Morning Routine',
-              'Personalized Evening Routine',
-              '30-Day Alignment Plan',
-              'Daily Scroll Access — ongoing',
-            ].map(feature => (
-              <div key={feature} className="flex items-center gap-3 py-1.5 border-b border-scroll-border/50">
-                <span className="text-scroll-gold text-xs flex-shrink-0">◆</span>
-                <span className="text-scroll-bone-dim text-sm">{feature}</span>
-              </div>
-            ))}
+          <div className="relative mx-auto mt-12 max-w-xl text-left">
+            <WaitlistForm list="scroll" cta="Join the list" promise="We’ll email you about the launch and early access." />
           </div>
+        </section>
+      </main>
 
-          <div className="text-center">
-            <Link
-              href="/onboarding"
-              className="inline-block bg-gold-gradient text-scroll-black px-12 py-5 rounded-lg text-lg font-bold hover:opacity-90 transition-opacity gold-glow"
-            >
-              Start Free — Unlock Full Scroll for $33
-            </Link>
-            <p className="text-scroll-bone-dim/40 text-xs mt-4">
-              Begin with a free Snapshot · One-time payment · No subscription · Instant delivery
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FINAL CTA ────────────────────────────────────────────────── */}
-      <section className="py-32 px-6 relative overflow-hidden">
-        <div className="orb orb-gold w-96 h-96 top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-10" />
-        <div className="max-w-3xl mx-auto text-center relative z-10">
-          <p className="text-scroll-gold/50 tracking-[0.4em] text-xs uppercase mb-6">
-            This was always yours
-          </p>
-          <h2 className="font-serif text-5xl md:text-6xl lg:text-7xl mb-6 leading-tight">
-            <span className="gold-text">Read what's been<br />written in you.</span>
-          </h2>
-          <p className="text-scroll-bone-dim text-lg mb-12 max-w-xl mx-auto leading-relaxed">
-            Your birth code has been running quietly in the background your entire life.
-            The Scroll just makes it legible.
-          </p>
-          <Link
-            href="/onboarding"
-            className="inline-block bg-gold-gradient text-scroll-black px-14 py-5 rounded-lg text-xl font-bold hover:opacity-90 transition-opacity gold-glow"
-          >
-            Create My Scroll
-          </Link>
-          <p className="text-scroll-bone-dim/30 text-xs mt-5 tracking-widest uppercase">
-            Free to start · No obligation
-          </p>
-        </div>
-      </section>
-
-      {/* ── FOOTER ───────────────────────────────────────────────────── */}
-      <footer className="border-t border-scroll-border py-10 px-6">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="font-serif tracking-[0.3em] text-scroll-gold/40 text-sm">SCROLL</p>
-          <p className="text-scroll-bone-dim/30 text-xs">Read what&apos;s been written in you.</p>
-          <div className="flex gap-6 text-scroll-bone-dim/30 text-xs">
-            <Link href="/unlock" className="hover:text-scroll-bone-dim transition-colors">Pricing</Link>
-            <Link href="/onboarding" className="hover:text-scroll-bone-dim transition-colors">Get Started</Link>
-            <Link href="/signin" className="hover:text-scroll-bone-dim transition-colors">Sign In</Link>
-          </div>
-          <p className="text-scroll-bone-dim/20 text-xs">© {new Date().getFullYear()} Scroll Alignment</p>
-        </div>
-      </footer>
+      {/* 13 ── FOOTER ─────────────────────────────────────────── */}
+      <SiteFooter variant="scroll" />
     </div>
   )
 }

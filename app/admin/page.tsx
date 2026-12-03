@@ -213,6 +213,7 @@ export default function AdminPage() {
         <div className="flex items-center gap-3">
           <span className="font-serif text-scroll-gold text-lg">✦ Scroll Admin</span>
           <span className="text-scroll-bone-dim/30 text-xs">Master Portal</span>
+          <a href="/admin/hq" className="text-scroll-gold/80 text-xs underline underline-offset-2">Operations: orders, content, pricing →</a>
         </div>
         <button
           onClick={() => router.push('/dashboard')}

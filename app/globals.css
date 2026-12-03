@@ -123,3 +123,85 @@ select.scroll-input { appearance: none; }
 .astro-map .maplibregl-ctrl-attrib { background: rgba(8, 8, 16, 0.7) !important; color: #B8B0A4; font-size: 10px; }
 .astro-map .maplibregl-ctrl-attrib a { color: #C9A96E; }
 .astro-map .maplibregl-canvas { outline: none; }
+
+/* ── Marketing design system (Dec 2026) ───────────────────── */
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+.eyebrow {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+}
+
+/* Hairline rule with a small centred mark */
+.rule-mark { display: flex; align-items: center; gap: 14px; color: rgba(201,169,110,0.55); }
+.rule-mark::before, .rule-mark::after { content: ''; height: 1px; flex: 1; background: currentColor; opacity: 0.35; }
+
+/* Film grain for Brainz surfaces and placeholders */
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  pointer-events: none;
+}
+
+.placeholder-scroll {
+  background:
+    radial-gradient(120% 80% at 50% 110%, rgba(201,169,110,0.10), transparent 60%),
+    linear-gradient(180deg, #0B0B14 0%, #11111C 100%);
+  color: #B8B0A4;
+  outline: 1px dashed rgba(201,169,110,0.22);
+  outline-offset: -1px;
+}
+.placeholder-brainz {
+  background:
+    radial-gradient(90% 70% at 70% 20%, rgba(74,120,208,0.10), transparent 60%),
+    linear-gradient(160deg, #241A14 0%, #141210 100%);
+  color: #C9B79F;
+  outline: 1px dashed rgba(201,183,159,0.25);
+  outline-offset: -1px;
+}
+
+/* Sacred-geometry line ornament used sparingly on Scroll pages */
+.celestial-ring {
+  position: absolute; border-radius: 9999px; border: 1px solid rgba(201,169,110,0.12); pointer-events: none;
+}
+
+.reveal { animation: revealUp 0.9s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes revealUp { 0% { opacity: 0; transform: translateY(16px); } 100% { opacity: 1; transform: none; } }
+
+.btn-gold {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  background: #C9A96E; color: #080810; font-weight: 600; letter-spacing: 0.02em;
+  padding: 14px 26px; border-radius: 2px; transition: background 0.2s;
+}
+.btn-gold:hover { background: #E2C98A; }
+.btn-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border: 1px solid rgba(240,235,225,0.25); color: #F0EBE1; padding: 13px 25px; border-radius: 2px;
+  transition: border-color 0.2s, background 0.2s;
+}
+.btn-ghost:hover { border-color: rgba(201,169,110,0.7); }
+.btn-brainz {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  background: #EDE6DA; color: #0E0C0B; font-family: var(--font-mono), monospace; font-size: 12px;
+  letter-spacing: 0.16em; text-transform: uppercase; padding: 15px 24px; transition: background 0.2s;
+}
+.btn-brainz:hover { background: #fff; }
+.btn-brainz-ghost {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  border: 1px solid rgba(237,230,218,0.35); color: #EDE6DA; font-family: var(--font-mono), monospace; font-size: 12px;
+  letter-spacing: 0.16em; text-transform: uppercase; padding: 14px 23px; transition: border-color 0.2s;
+}
+.btn-brainz-ghost:hover { border-color: #EDE6DA; }
+
+:focus-visible { outline: 2px solid #C9A96E; outline-offset: 3px; }
+.brainz-scope :focus-visible { outline-color: #4A78D0; }
+
+.prose-legal h2 { font-family: var(--font-display), Georgia, serif; font-size: 1.6rem; margin: 2.2rem 0 0.8rem; color: #F0EBE1; }
+.prose-legal p, .prose-legal li { color: #B8B0A4; line-height: 1.75; font-size: 15px; }
+.prose-legal ul { list-style: disc; padding-left: 1.2rem; margin: 0.6rem 0; }
+.prose-legal p { margin: 0.7rem 0; }
