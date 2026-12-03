@@ -40,15 +40,17 @@ export default async function BrainzPage() {
         <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
           <div className="absolute inset-0 -z-10">
             <MediaSlot slot="brainz.hero" tone="brainz" fill priority />
-            <div className="absolute inset-0 bg-gradient-to-t from-brainz-void via-brainz-void/50 to-transparent" />
+            {/* Legibility scrims: Brainz stays visible top/right, type sits bottom-left */}
+            <div className="absolute inset-0 bg-gradient-to-t from-brainz-void via-brainz-void/70 to-brainz-void/10" />
+            <div className="absolute inset-0 hidden bg-gradient-to-r from-brainz-void/85 via-brainz-void/40 to-transparent md:block" />
             <div className="absolute inset-0 grain opacity-50" aria-hidden />
           </div>
           <div className="mx-auto w-full max-w-7xl px-5 pb-16 pt-40 md:px-8 md:pb-24">
-            <p className="reveal font-mono text-[11px] uppercase tracking-[0.26em] text-brainz-sand">In partnership with Scroll Alignment</p>
+            <p className="reveal font-mono text-[11px] uppercase tracking-[0.26em] text-brainz-bone/85">In partnership with Scroll Alignment</p>
             <h1 className="reveal mt-6 max-w-5xl font-brainz text-[3.2rem] leading-[0.95] sm:text-7xl md:text-8xl lg:text-[7.5rem]">
-              Earth is a strange place. <em className="text-brainz-sand">Let’s figure it out together.</em>
+              Earth is a strange place. <em className="text-brainz-bone/85">Let’s figure it out together.</em>
             </h1>
-            <p className="reveal mt-8 max-w-lg text-[16px] leading-relaxed text-brainz-sand md:text-lg" style={{ animationDelay: '120ms' }}>
+            <p className="reveal mt-8 max-w-lg text-[16px] leading-relaxed text-brainz-bone/85 md:text-lg" style={{ animationDelay: '120ms' }}>
               An extraterrestrial perspective on consciousness, spirituality and the human experience.
             </p>
             <div className="reveal mt-10 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '220ms' }}>

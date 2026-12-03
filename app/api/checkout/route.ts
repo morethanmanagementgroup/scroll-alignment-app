@@ -19,6 +19,11 @@ async function ensureReferralCoupon() {
 }
 
 export async function POST(req: NextRequest) {
+  // Vercel previews must never charge real cards. Preview environments need sk_test_ keys.
+  const key = process.env.STRIPE_SECRET_KEY || ''
+  if (process.env.VERCEL_ENV === 'preview' && key.startsWith('sk_live_')) {
+    return NextResponse.json({ error: 'This preview uses a live Stripe key, so checkout is disabled here. Add Stripe test keys to the Preview environment.' }, { status: 403 })
+  }
   try {
     const { email, userId, plan, referralCode } = await req.json()
 

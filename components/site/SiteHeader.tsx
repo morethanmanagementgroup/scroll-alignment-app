@@ -44,11 +44,11 @@ export default function SiteHeader({ variant = 'scroll' }: { variant?: Variant }
   }, [open])
 
   const bar = b
-    ? `${scrolled || open ? 'bg-brainz-void/90 backdrop-blur-md border-b border-brainz-sand/10' : 'bg-transparent'}`
-    : `${scrolled || open ? 'bg-scroll-ink/85 backdrop-blur-md border-b border-scroll-border/70' : 'bg-transparent'}`
+    ? `${scrolled || open ? 'bg-brainz-void/90 backdrop-blur-md border-b border-brainz-sand/10' : 'bg-gradient-to-b from-black/60 to-transparent'}`
+    : `${scrolled || open ? 'bg-scroll-ink/85 backdrop-blur-md border-b border-scroll-border/70' : 'bg-gradient-to-b from-black/60 to-transparent'}`
   const linkCls = b
-    ? 'font-mono text-[11px] uppercase tracking-[0.18em] text-brainz-sand hover:text-brainz-bone transition-colors'
-    : 'text-[13px] tracking-wide text-scroll-bone-dim hover:text-scroll-bone transition-colors'
+    ? 'font-mono text-[11px] uppercase tracking-[0.18em] text-brainz-bone/80 hover:text-brainz-bone transition-colors'
+    : 'text-[13px] tracking-wide text-scroll-bone/80 hover:text-scroll-bone transition-colors'
 
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-colors duration-300 ${bar}`}>

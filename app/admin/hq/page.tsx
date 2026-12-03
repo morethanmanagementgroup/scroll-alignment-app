@@ -6,7 +6,7 @@ import { authFetch } from '@/lib/clientAuth'
 import { CONTENT_CATEGORIES, CONTENT_STATUSES, ContentItem, categoryLabel } from '@/lib/content/types'
 import type { Product } from '@/lib/commerce/catalog'
 
-type Tab = 'overview' | 'content' | 'products' | 'waitlist'
+type Tab = 'overview' | 'orders' | 'content' | 'products' | 'waitlist'
 const money = (c: number) => `$${(c / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
 
 const input = 'w-full border border-scroll-border bg-scroll-ink px-3 py-2 text-[14px] text-scroll-bone outline-none focus:border-scroll-gold'
@@ -25,7 +25,7 @@ export default function AdminHQ() {
             <span className="text-[11px] uppercase tracking-[0.25em] text-scroll-gold">Operations</span>
           </div>
           <nav className="flex gap-1 text-[13px]">
-            {(['overview', 'content', 'products', 'waitlist'] as Tab[]).map(t => (
+            {(['overview', 'orders', 'content', 'products', 'waitlist'] as Tab[]).map(t => (
               <button key={t} onClick={() => setTab(t)} className={`px-3 py-2 capitalize ${tab === t ? 'bg-scroll-charcoal text-scroll-gold' : 'text-scroll-bone-dim hover:text-scroll-bone'}`}>{t}</button>
             ))}
             <Link href="/admin" className="px-3 py-2 text-scroll-bone-dim hover:text-scroll-bone">Members &amp; daily theme →</Link>
@@ -38,6 +38,7 @@ export default function AdminHQ() {
         ) : (
           <>
             {tab === 'overview' && <Overview onDenied={() => setDenied(true)} />}
+            {tab === 'orders' && <Orders onDenied={() => setDenied(true)} />}
             {tab === 'content' && <Content onDenied={() => setDenied(true)} />}
             {tab === 'products' && <Products onDenied={() => setDenied(true)} />}
             {tab === 'waitlist' && <Waitlist onDenied={() => setDenied(true)} />}
@@ -281,6 +282,69 @@ function Waitlist({ onDenied }: { onDenied: () => void }) {
         {['scroll', 'brainz', 'brainz365', 'brainz-merch'].map(l => <button key={l} onClick={() => download(l)} className="btn-ghost">{l}</button>)}
       </div>
       {msg && <p className="mt-4 text-[13px] text-red-300">{msg}</p>}
+    </div>
+  )
+}
+
+// ── Orders ───────────────────────────────────────────────────
+interface AdminOrder {
+  id: string; created_at: string; email: string | null; status: string; is_test: boolean; amount_total: number; amount_refunded: number
+  fulfillment_status: string; tracking_number: string | null; tracking_url: string | null
+  shipping: { name?: string; address?: Record<string, string> } | null
+  order_items?: { sku: string; name: string; quantity: number; brand: string }[]
+}
+function Orders({ onDenied }: { onDenied: () => void }) {
+  const [filter, setFilter] = useState('')
+  const { data, error, reload } = useAdminGet<{ orders: AdminOrder[] }>(`/api/admin/orders${filter ? `?fulfillment=${filter}` : ''}`, onDenied)
+  const [msg, setMsg] = useState('')
+  async function update(id: string, patch: Record<string, unknown>) {
+    setMsg('')
+    const r = await authFetch('/api/admin/orders', { method: 'PATCH', body: JSON.stringify({ id, ...patch }) })
+    const d = await r.json()
+    if (!r.ok) return setMsg(d.error)
+    setMsg(d.emailed ? 'Saved. Shipping email sent to the customer.' : 'Saved.')
+    reload()
+  }
+  if (error) return <p className="text-red-300">{error}. If the table is missing, run the Dec 2026 Supabase migration.</p>
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <h2 className="font-display text-2xl">Orders</h2>
+        <select className={`${input} max-w-[14rem]`} value={filter} onChange={e => setFilter(e.target.value)}>
+          <option value="">All orders</option>
+          <option value="unfulfilled">To fulfil</option>
+          <option value="preorder">Preorders</option>
+          <option value="shipped">Shipped</option>
+          <option value="returned">Returned</option>
+        </select>
+      </div>
+      <p className="mt-2 text-[13px] text-scroll-bone-dim">Refunds are issued in Stripe; the order and the customer’s access update automatically.</p>
+      {msg && <p className="mt-4 text-[13px] text-scroll-gold">{msg}</p>}
+      <ul className="mt-6 divide-y divide-scroll-border border-y border-scroll-border">
+        {(data?.orders ?? []).map(o => (
+          <li key={o.id} className="grid gap-4 py-5 text-[13px] md:grid-cols-12">
+            <div className="md:col-span-5">
+              <p className="text-scroll-bone">{(o.order_items ?? []).map(i => `${i.name}${i.quantity > 1 ? ` ×${i.quantity}` : ''}`).join(', ')}</p>
+              <p className="mt-1 text-scroll-bone-dim">{new Date(o.created_at).toLocaleString()} · {o.email ?? 'no email'} · {money(o.amount_total)}{o.amount_refunded ? ` (refunded ${money(o.amount_refunded)})` : ''}</p>
+              <p className="mt-1 text-[11px] uppercase tracking-[0.14em] text-scroll-gold">{o.status}{o.is_test ? ' · test' : ''}</p>
+              {o.shipping?.address && (
+                <p className="mt-2 text-scroll-bone-dim">{o.shipping.name} · {[o.shipping.address.line1, o.shipping.address.line2, o.shipping.address.city, o.shipping.address.state, o.shipping.address.postal_code, o.shipping.address.country].filter(Boolean).join(', ')}</p>
+              )}
+            </div>
+            <div className="md:col-span-3">
+              <label className={label}>Fulfilment</label>
+              <select className={input} value={o.fulfillment_status} onChange={e => update(o.id, { fulfillment_status: e.target.value })}>
+                {['not_required', 'unfulfilled', 'preorder', 'fulfilled', 'shipped', 'delivered', 'returned'].map(s => <option key={s} value={s}>{s.replace('_', ' ')}</option>)}
+              </select>
+            </div>
+            <div className="md:col-span-4 grid grid-cols-2 gap-2">
+              <div><label className={label}>Tracking #</label><input className={input} defaultValue={o.tracking_number ?? ''} onBlur={e => e.target.value !== (o.tracking_number ?? '') && update(o.id, { tracking_number: e.target.value })} /></div>
+              <div><label className={label}>Tracking link</label><input className={input} defaultValue={o.tracking_url ?? ''} onBlur={e => e.target.value !== (o.tracking_url ?? '') && update(o.id, { tracking_url: e.target.value })} /></div>
+            </div>
+          </li>
+        ))}
+        {data && data.orders.length === 0 && <li className="py-6 text-[14px] text-scroll-bone-dim">No orders yet.</li>}
+      </ul>
     </div>
   )
 }

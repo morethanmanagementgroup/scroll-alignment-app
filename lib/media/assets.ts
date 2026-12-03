@@ -6,8 +6,9 @@
 //   1. Put the file in public/images/<brand>/ (or a CDN URL).
 //   2. Set `src` (and `mobileSrc` for heroes) on its slot below.
 //   3. Set `approved: true` once the founder has signed off.
-// Unapproved or missing assets render a labelled placeholder, so an
-// unreviewed image can never appear on the live site by accident.
+// Missing assets render a labelled placeholder. A supplied but not yet
+// approved asset shows only on Vercel previews, with a "Pending approval"
+// badge, so it can be reviewed in place; production shows the placeholder.
 // Headlines are never baked into the artwork; text is laid over in code.
 // ============================================================
 
@@ -41,7 +42,15 @@ export const MEDIA: Record<string, MediaAsset> = {
     approved: false,
   },
   'scroll.daily': { id: 'scroll.daily', alt: 'Morning light across an open journal', ratio: '4/5', approved: false },
-  'scroll.map': { id: 'scroll.map', alt: 'Astrocartography lines across a world map', ratio: '16/9', approved: false },
+  'scroll.map': {
+    id: 'scroll.map',
+    assetName: 'SA_WEB_MyMap_2026-12-03_V1',
+    // Real screenshot of the My Map feature, drawn for a fictional sample birth chart.
+    src: '/images/scroll/SA_WEB_MyMap_2026-12-03_V1.jpg',
+    alt: 'My Map: planetary lines from a sample birth chart drawn across a world map',
+    ratio: '16/9',
+    approved: false,
+  },
   'scroll.journal': { id: 'scroll.journal', alt: 'Hands writing in a journal at dawn', ratio: '4/5', approved: false },
 
   // ── Beyond the Brainz ────────────────────────────────────

@@ -33,7 +33,9 @@ export default async function HomePage() {
         <section className="relative isolate flex min-h-[100svh] items-end overflow-hidden">
           <div className="absolute inset-0 -z-10">
             <MediaSlot slot="scroll.hero" fill priority />
-            <div className="absolute inset-0 bg-gradient-to-t from-scroll-ink via-scroll-ink/70 to-scroll-ink/30" />
+            {/* Legibility scrims: the photo stays visible top/right, text sits bottom-left */}
+            <div className="absolute inset-0 bg-gradient-to-t from-scroll-ink via-scroll-ink/75 to-scroll-ink/25" />
+            <div className="absolute inset-0 hidden bg-gradient-to-r from-scroll-ink/85 via-scroll-ink/45 to-transparent md:block" />
             <div className="celestial-ring left-1/2 top-[38%] h-[56vmin] w-[56vmin] -translate-x-1/2 -translate-y-1/2" />
             <div className="celestial-ring left-1/2 top-[38%] h-[84vmin] w-[84vmin] -translate-x-1/2 -translate-y-1/2 opacity-60" />
           </div>

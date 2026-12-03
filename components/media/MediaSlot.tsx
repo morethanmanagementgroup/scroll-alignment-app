@@ -1,5 +1,6 @@
 import Image from 'next/image'
 import { media, Ratio } from '@/lib/media/assets'
+import { IS_PREVIEW } from '@/lib/launch/config'
 
 const RATIO_CLASS: Record<Ratio, string> = {
   '21/9': 'aspect-[21/9]',
@@ -38,7 +39,9 @@ export default function MediaSlot({ slot, tone = 'scroll', fill, priority, class
   const shape = fill
     ? 'absolute inset-0'
     : `relative ${RATIO_CLASS[a.ratio]} ${a.mobileRatio ? MOBILE_RATIO_CLASS[a.mobileRatio] : ''}`
-  const ready = a.approved && (a.src || a.videoSrc)
+  const supplied = !!(a.src || a.videoSrc)
+  const pending = supplied && !a.approved && IS_PREVIEW
+  const ready = supplied && (a.approved || pending)
 
   if (!ready) {
     return (
@@ -84,6 +87,11 @@ export default function MediaSlot({ slot, tone = 'scroll', fill, priority, class
             className={`object-cover ${a.mobileSrc ? 'max-md:hidden' : ''}`}
           />
         </>
+      )}
+      {pending && (
+        <span className="absolute right-3 top-3 bg-amber-500/90 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-black">
+          Pending approval · preview only
+        </span>
       )}
       {a.conceptNote && (
         <span className="absolute left-3 top-3 bg-black/60 px-2 py-1 font-mono text-[10px] uppercase tracking-[0.15em] text-white/80">
