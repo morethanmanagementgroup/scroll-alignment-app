@@ -174,8 +174,8 @@ export default function ReportPage() {
   return (
     <div className="bg-scroll-black min-h-screen flex">
       <Sidebar isPaid />
-      <div className="flex-1">
-        <Header isPaid />
+      <div className="flex-1 min-w-0">
+        <Header isPaid withSidebar />
         <main className="max-w-3xl mx-auto px-6 py-10">
 
           {/* Cover */}

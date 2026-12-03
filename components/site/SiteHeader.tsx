@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useCart } from '@/lib/commerce/cart'
+import { supabase } from '@/lib/supabase'
 
 type Variant = 'scroll' | 'brainz'
 
@@ -30,6 +31,15 @@ export default function SiteHeader({ variant = 'scroll' }: { variant?: Variant }
   const count = lines.reduce((n, l) => n + l.qty, 0)
   const b = variant === 'brainz'
   const links = b ? BRAINZ_LINKS : SCROLL_LINKS
+
+  const [signedIn, setSignedIn] = useState(false)
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setSignedIn(!!data.session)).catch(() => {})
+    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => setSignedIn(!!session))
+    return () => sub.subscription.unsubscribe()
+  }, [])
+  const acctHref = signedIn ? '/account' : '/signin'
+  const acctLabel = signedIn ? 'Account' : 'Sign in'
 
   useEffect(() => setOpen(false), [pathname])
   useEffect(() => {
@@ -77,7 +87,7 @@ export default function SiteHeader({ variant = 'scroll' }: { variant?: Variant }
         </nav>
 
         <div className="flex items-center gap-5">
-          <Link href="/signin" className={`${linkCls} hidden sm:inline`}>Sign in</Link>
+          <Link href={acctHref} className={`${linkCls} hidden sm:inline`}>{acctLabel}</Link>
           <Link href="/cart" className={`${linkCls} relative`} aria-label={`Cart, ${count} item${count === 1 ? '' : 's'}`}>
             Cart{count > 0 && <span className={b ? 'ml-1 text-brainz-sapphire' : 'ml-1 text-scroll-gold'}>({count})</span>}
           </Link>
@@ -106,7 +116,7 @@ export default function SiteHeader({ variant = 'scroll' }: { variant?: Variant }
             <Link href={b ? '/' : '/brainz'} className={b ? 'py-4 font-mono text-xs uppercase tracking-[0.2em] text-brainz-sand' : 'py-4 text-xs uppercase tracking-[0.3em] text-scroll-gold'}>
               {b ? 'Scroll Alignment →' : 'Beyond the Brainz →'}
             </Link>
-            <Link href="/signin" className={b ? 'py-2 font-mono text-xs uppercase tracking-[0.2em] text-brainz-sand' : 'py-2 text-xs uppercase tracking-[0.3em] text-scroll-bone-dim'}>Sign in</Link>
+            <Link href={acctHref} className={b ? 'py-2 font-mono text-xs uppercase tracking-[0.2em] text-brainz-sand' : 'py-2 text-xs uppercase tracking-[0.3em] text-scroll-bone-dim'}>{acctLabel}</Link>
           </nav>
         </div>
       )}

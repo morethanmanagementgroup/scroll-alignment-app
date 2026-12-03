@@ -17,12 +17,14 @@ const NAV_PAID = [
   { href: '/library',   label: 'Library',      icon: '◉' },
   { href: '/report',    label: 'Full Report',  icon: '▣' },
   { href: '/settings',  label: 'Settings',     icon: '⌘' },
+  { href: '/account',   label: 'Account',      icon: '◎' },
 ]
 
 const NAV_FREE = [
   { href: '/snapshot', label: 'My Snapshot', icon: '◆' },
   { href: '/unlock',   label: 'Full Scroll',  icon: '🔒' },
   { href: '/settings', label: 'Settings',     icon: '⌘' },
+  { href: '/account',  label: 'Account',      icon: '◎' },
 ]
 
 export default function Sidebar({ isPaid = false }: { isPaid?: boolean }) {
@@ -44,7 +46,7 @@ export default function Sidebar({ isPaid = false }: { isPaid?: boolean }) {
   }
 
   return (
-    <aside className="hidden md:flex flex-col w-56 bg-scroll-charcoal border-r border-scroll-border min-h-screen py-8 px-4">
+    <aside className="hidden md:flex flex-col w-56 shrink-0 sticky top-0 h-screen overflow-y-auto bg-scroll-charcoal border-r border-scroll-border py-8 px-4">
       <Link href={isPaid ? '/dashboard' : '/snapshot'} className="font-serif text-xl gold-text tracking-widest px-2 mb-8">
         SCROLL
       </Link>

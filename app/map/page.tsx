@@ -89,7 +89,7 @@ export default function MapPage() {
     <div className="bg-scroll-black min-h-screen flex">
       <Sidebar isPaid />
       <div className="flex-1 min-w-0">
-        <Header isPaid />
+        <Header isPaid withSidebar />
         <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
           <div className="mb-6">
             <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-1">Astrocartography</p>

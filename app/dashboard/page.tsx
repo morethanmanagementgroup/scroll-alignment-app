@@ -72,15 +72,15 @@ export default function DashboardPage() {
   return (
     <div className="bg-scroll-black min-h-screen flex">
       <Sidebar isPaid />
-      <div className="flex-1">
-        <Header isPaid />
+      <div className="flex-1 min-w-0">
+        <Header isPaid withSidebar />
         <main className="max-w-4xl mx-auto px-6 py-10">
 
           {/* Date & Score */}
-          <div className="flex items-start justify-between mb-8 animate-fade-in">
+          <div className="flex items-start justify-between gap-4 mb-8 animate-fade-in">
             <div>
               <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-1">Daily Scroll</p>
-              <h1 className="font-serif text-3xl">{formatDate(today)}</h1>
+              <h1 className="font-serif text-2xl sm:text-3xl">{formatDate(today)}</h1>
               <p className="text-scroll-bone-dim text-sm mt-1">{scroll.theme}</p>
               {scroll.generationMode === 'admin-curated' && (
                 <span className="inline-block mt-2 text-xs text-scroll-gold/50 border border-scroll-gold/20 px-2 py-0.5 rounded">
@@ -88,7 +88,7 @@ export default function DashboardPage() {
                 </span>
               )}
             </div>
-            <div className="text-center scroll-card-gold px-6 py-4">
+            <div className="shrink-0 text-center scroll-card-gold px-4 py-3 sm:px-6 sm:py-4">
               <p className="font-serif text-3xl text-scroll-gold">{score}</p>
               <p className="text-scroll-bone-dim/60 text-xs">Alignment Score</p>
               <div className="mt-2 flex gap-1 justify-center">

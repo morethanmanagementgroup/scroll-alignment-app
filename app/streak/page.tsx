@@ -132,8 +132,8 @@ export default function StreakPage() {
   return (
     <div className="bg-scroll-black min-h-screen flex">
       <Sidebar isPaid />
-      <div className="flex-1">
-        <Header isPaid />
+      <div className="flex-1 min-w-0">
+        <Header isPaid withSidebar />
         <main className="max-w-4xl mx-auto px-6 py-10">
 
           {/* Header */}
@@ -183,6 +183,7 @@ export default function StreakPage() {
           <div className="scroll-card p-6 mb-6 animate-slide-up">
             <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-4">90-Day Calendar</p>
 
+            <div className="mx-auto max-w-sm">
             {/* Day labels */}
             <div className="grid grid-cols-7 gap-1 mb-1">
               {DAY_LABELS.map(d => (
@@ -220,6 +221,7 @@ export default function StreakPage() {
                   })}
                 </div>
               ))}
+            </div>
             </div>
 
             {/* Legend */}

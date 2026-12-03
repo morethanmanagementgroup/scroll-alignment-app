@@ -115,8 +115,8 @@ export default function JournalPage() {
     <div className="bg-scroll-black min-h-screen flex">
       {user && <Sidebar isPaid={user.isPaid} />}
 
-      <div className="flex-1 flex flex-col">
-        <Header />
+      <div className="flex-1 min-w-0 flex flex-col">
+        <Header isPaid={!!user?.isPaid} withSidebar={!!user} />
 
         <main className="flex-1 max-w-2xl mx-auto w-full px-6 pt-24 pb-20">
 

@@ -7,9 +7,11 @@ import MobileNav from './MobileNav'
 
 interface HeaderProps {
   isPaid?: boolean
+  /** The page also renders <Sidebar>, so the top bar is only needed below md. */
+  withSidebar?: boolean
 }
 
-export default function Header({ isPaid = false }: HeaderProps) {
+export default function Header({ isPaid = false, withSidebar = false }: HeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const isLanding = pathname === '/'
@@ -57,7 +59,7 @@ export default function Header({ isPaid = false }: HeaderProps) {
   }
 
   return (
-    <header className="sticky top-0 z-50 bg-scroll-charcoal/90 backdrop-blur-md border-b border-scroll-border">
+    <header className={`sticky top-0 z-50 ${withSidebar ? 'md:hidden ' : ''}bg-scroll-charcoal/90 backdrop-blur-md border-b border-scroll-border`}>
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
         <Link href={isPaid ? '/dashboard' : '/snapshot'} className="font-serif text-xl gold-text tracking-widest">
           SCROLL
