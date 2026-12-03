@@ -1,4 +1,5 @@
 'use client'
+import { track } from '@vercel/analytics'
 import { useState } from 'react'
 import { readAttribution } from './AttributionCapture'
 
@@ -47,6 +48,7 @@ export default function WaitlistForm({ list, tone = 'scroll', cta = 'Join the wa
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(data.error || 'Something went wrong. Please try again.')
+      track('waitlist_signup', { list })
       setState('done')
       setMessage(data.message || 'You’re on the list.')
     } catch (err) {

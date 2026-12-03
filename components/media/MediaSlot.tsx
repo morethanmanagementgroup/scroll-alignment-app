@@ -1,5 +1,6 @@
 import Image from 'next/image'
-import { media, Ratio } from '@/lib/media/assets'
+import { Ratio } from '@/lib/media/assets'
+import { getMediaAsset } from '@/lib/media/server'
 import { IS_PREVIEW } from '@/lib/launch/config'
 
 const RATIO_CLASS: Record<Ratio, string> = {
@@ -34,8 +35,8 @@ interface Props {
  * A replaceable image/video container. Renders the approved asset for
  * the slot, or a clearly labelled placeholder until one is approved.
  */
-export default function MediaSlot({ slot, tone = 'scroll', fill, priority, className = '', sizes = '100vw' }: Props) {
-  const a = media(slot)
+export default async function MediaSlot({ slot, tone = 'scroll', fill, priority, className = '', sizes = '100vw' }: Props) {
+  const a = await getMediaAsset(slot)
   const shape = fill
     ? 'absolute inset-0'
     : `relative ${RATIO_CLASS[a.ratio]} ${a.mobileRatio ? MOBILE_RATIO_CLASS[a.mobileRatio] : ''}`
@@ -65,6 +66,7 @@ export default function MediaSlot({ slot, tone = 'scroll', fill, priority, class
       {a.videoSrc ? (
         <video
           className="absolute inset-0 h-full w-full object-cover"
+          style={{ objectPosition: a.focal || 'center' }}
           src={a.videoSrc}
           poster={a.poster}
           autoPlay
@@ -76,7 +78,7 @@ export default function MediaSlot({ slot, tone = 'scroll', fill, priority, class
       ) : (
         <>
           {a.mobileSrc && (
-            <Image src={a.mobileSrc} alt={a.alt} fill priority={priority} sizes="100vw" className="object-cover md:hidden" />
+            <Image src={a.mobileSrc} alt={a.alt} fill priority={priority} sizes="100vw" className="object-cover md:hidden" style={{ objectPosition: a.mobileFocal || a.focal || 'center' }} />
           )}
           <Image
             src={a.src!}
@@ -84,7 +86,8 @@ export default function MediaSlot({ slot, tone = 'scroll', fill, priority, class
             fill
             priority={priority}
             sizes={sizes}
-            className={`object-cover ${a.mobileSrc ? 'max-md:hidden' : ''}`}
+            className={`object-cover ${a.mobileSrc ? 'max-md:hidden' : ''} focal-img`}
+            style={{ ['--focal' as string]: a.focal || 'center', ['--focal-m' as string]: a.mobileFocal || a.focal || 'center' }}
           />
         </>
       )}

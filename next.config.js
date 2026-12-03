@@ -2,6 +2,11 @@
 const nextConfig = {
   typescript: { ignoreBuildErrors: true },
   eslint: { ignoreDuringBuilds: true },
+  images: {
+    // Uploaded media is served from Supabase Storage's public "media" bucket.
+    remotePatterns: [{ protocol: 'https', hostname: '*.supabase.co', pathname: '/storage/v1/object/public/**' }],
+    formats: ['image/avif', 'image/webp'],
+  },
   experimental: {
     // The place dataset is read from disk at runtime; make sure Vercel ships it
     // with the routes that need it.

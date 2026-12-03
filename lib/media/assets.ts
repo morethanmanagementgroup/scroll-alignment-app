@@ -10,6 +10,10 @@
 // approved asset shows only on Vercel previews, with a "Pending approval"
 // badge, so it can be reviewed in place; production shows the placeholder.
 // Headlines are never baked into the artwork; text is laid over in code.
+//
+// Admins can also replace any slot without a code change in
+// /admin/hq → Media → Site image slots (stored in the media_slots table,
+// which overrides the defaults below).
 // ============================================================
 
 export type Ratio = '21/9' | '16/9' | '4/5' | '9/16' | '3/4' | '1/1'
@@ -30,6 +34,10 @@ export interface MediaAsset {
   approved: boolean
   /** Shown on provisional renderings, e.g. "Concept — not the final printed product". */
   conceptNote?: string
+  /** CSS object-position for the desktop crop, e.g. "50% 30%" or "right center". */
+  focal?: string
+  /** Separate focal point for the phone crop. */
+  mobileFocal?: string
 }
 
 export const MEDIA: Record<string, MediaAsset> = {

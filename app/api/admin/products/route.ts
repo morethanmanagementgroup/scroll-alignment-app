@@ -33,6 +33,14 @@ export async function PUT(req: NextRequest) {
     if (!['approved', 'proposed'].includes(b.approval)) return NextResponse.json({ error: 'Bad approval' }, { status: 400 })
     row.approval = b.approval
   }
+  if (b.inventory !== undefined) {
+    if (b.inventory === null || b.inventory === '') row.inventory = null
+    else {
+      const n = Math.floor(Number(b.inventory))
+      if (!Number.isFinite(n) || n < 0 || n > 1_000_000) return NextResponse.json({ error: 'Stock must be 0 or more (leave blank to stop tracking)' }, { status: 400 })
+      row.inventory = n
+    }
+  }
   const { error } = await getAdminClient().from('products').upsert(row, { onConflict: 'sku' })
   if (error) return NextResponse.json({ error: error.message }, { status: 500 })
   revalidateTag('catalog')

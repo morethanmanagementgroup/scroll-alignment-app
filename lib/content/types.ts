@@ -17,6 +17,8 @@ export type ContentCategory =
   | 'brainz_studios'
   | 'product_announcement'
   | 'spiritual_article'
+  | 'journal_preview'
+  | 'scroll_alignment'
 
 export const CONTENT_CATEGORIES: { id: ContentCategory; label: string }[] = [
   { id: 'before_you_start', label: 'Before You Start Your Day' },
@@ -31,6 +33,8 @@ export const CONTENT_CATEGORIES: { id: ContentCategory; label: string }[] = [
   { id: 'brainz_studios', label: 'Brainz Studios' },
   { id: 'product_announcement', label: 'Product announcement' },
   { id: 'spiritual_article', label: 'Spiritual article' },
+  { id: 'journal_preview', label: 'Brainz 365 journal preview' },
+  { id: 'scroll_alignment', label: 'Scroll Alignment feature' },
 ]
 
 export const TRANSMISSION_CATEGORIES: ContentCategory[] = [
@@ -53,6 +57,8 @@ export interface ContentItem {
   product_sku: string | null
   seo_title: string | null
   seo_description: string | null
+  thumbnail_url?: string | null
+  link_url?: string | null
   created_at: string
   updated_at: string
 }

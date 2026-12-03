@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Inter, Instrument_Serif, IBM_Plex_Mono } from 'next/font/google'
 import './globals.css'
 import AttributionCapture from '@/components/site/AttributionCapture'
+import { Analytics } from '@vercel/analytics/react'
 import { APP_URL } from '@/lib/siteConfig'
 
 const display = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '400', '500', '600'], style: ['normal', 'italic'], variable: '--font-display', display: 'swap' })
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       </head>
       <body className="bg-scroll-black min-h-screen antialiased">
         <AttributionCapture />
+        <Analytics />
         {children}
       </body>
     </html>

@@ -58,3 +58,13 @@ export async function sendEmail(opts: {
 export function escapeHtml(s: string): string {
   return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
 }
+
+/** Shared dark, minimal email layout used by transactional and launch emails. */
+export function emailShell(inner: string, opts: { brand?: string; footer?: string } = {}): string {
+  return `<!doctype html><html><body style="margin:0;background:#07070C;padding:40px 20px;font-family:Georgia,serif;color:#F0EBE1">
+<table role="presentation" width="100%" style="max-width:520px;margin:0 auto"><tr><td>
+<p style="letter-spacing:.3em;font-size:11px;color:#C9A96E;margin:0 0 28px">${opts.brand ?? 'SCROLL ALIGNMENT'}</p>
+${inner}
+${opts.footer ?? ''}
+</td></tr></table></body></html>`
+}

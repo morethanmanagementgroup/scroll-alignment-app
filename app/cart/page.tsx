@@ -1,10 +1,13 @@
 'use client'
+import { track } from '@vercel/analytics'
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import SiteHeader from '@/components/site/SiteHeader'
 import SiteFooter from '@/components/site/SiteFooter'
 import { cart, useCart } from '@/lib/commerce/cart'
 import { authFetch } from '@/lib/clientAuth'
+import { getStoredReferralCode } from '@/lib/referral'
+import { readAttribution } from '@/components/site/AttributionCapture'
 
 interface Info { sku: string; slug: string; name: string; priceCents: number; billing: string; kind: string; requiresShipping: boolean; purchasable: boolean }
 const money = (c: number) => `$${(c / 100).toFixed(2)}`
@@ -31,9 +34,10 @@ export default function CartPage() {
   async function checkout() {
     setBusy(true); setError('')
     try {
-      const res = await authFetch('/api/store/checkout', { method: 'POST', body: JSON.stringify({ lines }) })
+      const res = await authFetch('/api/store/checkout', { method: 'POST', body: JSON.stringify({ lines, referralCode: getStoredReferralCode() ?? readAttribution()?.ref ?? undefined }) })
       const d = await res.json()
       if (!res.ok || !d.url) throw new Error(d.error || 'Checkout could not be started.')
+      track('checkout_start', { items: lines.length })
       window.location.href = d.url
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Checkout could not be started.')

@@ -1,4 +1,5 @@
 'use client'
+import { track } from '@vercel/analytics'
 import { useState } from 'react'
 import Link from 'next/link'
 import { cart } from '@/lib/commerce/cart'
@@ -10,7 +11,7 @@ export default function AddToCart({ sku, label = 'Add to cart', tone = 'scroll',
       <button
         type="button"
         className={tone === 'brainz' ? 'btn-brainz' : 'btn-gold'}
-        onClick={() => { cart.add(sku); setAdded(true) }}
+        onClick={() => { cart.add(sku); setAdded(true); track('add_to_cart', { sku }) }}
       >
         {added ? 'Added' : label}{testMode ? ' (test mode)' : ''}
       </button>

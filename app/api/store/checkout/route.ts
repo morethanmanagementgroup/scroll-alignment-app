@@ -10,6 +10,12 @@ import { APP_URL } from '@/lib/siteConfig'
 
 export const dynamic = 'force-dynamic'
 
+const REFERRAL_COUPON_ID = 'SCROLL_REF_10'
+async function ensureReferralCoupon() {
+  try { await stripe.coupons.retrieve(REFERRAL_COUPON_ID) }
+  catch { await stripe.coupons.create({ id: REFERRAL_COUPON_ID, percent_off: 10, duration: 'once', name: 'Scroll Referral — 10% off' }) }
+}
+
 export async function POST(req: NextRequest) {
   const mode = paymentMode()
   if (!mode.allowed) return NextResponse.json({ error: mode.reason }, { status: 403 })
@@ -36,12 +42,27 @@ export async function POST(req: NextRequest) {
     if (p.purchasePath) {
       return NextResponse.json({ error: `${p.name} is set up from your Scroll Alignment account. Start at ${p.purchasePath}.` }, { status: 400 })
     }
+    if (p.requiresShipping && typeof p.inventory === 'number' && p.inventory < qty) {
+      return NextResponse.json({ error: p.inventory === 0 ? `${p.name} is sold out.` : `Only ${p.inventory} of ${p.name} left.` }, { status: 409 })
+    }
     items.push({ p, qty: p.billing === 'annual' ? 1 : qty })
   }
   const annual = items.filter(i => i.p.billing === 'annual')
   if (annual.length > 1) return NextResponse.json({ error: 'Only one membership or bundle per order.' }, { status: 400 })
 
   const user = await getAuthUser(req)
+
+  // Referral: a valid member code gives 10% off this order (the code owner is credited by the webhook).
+  let referralCode = ''
+  const refRaw = typeof body?.referralCode === 'string' ? body.referralCode.trim().toUpperCase() : ''
+  if (/^SCR[A-Z0-9]{6}$/.test(refRaw)) {
+    try {
+      const { data } = await getAdminClient().from('user_profiles').select('id').filter('profile->>referralCode', 'eq', refRaw).limit(1)
+      if (data?.[0] && data[0].id !== user?.id) referralCode = refRaw
+    } catch { /* unknown code: no discount */ }
+  }
+  if (referralCode) await ensureReferralCoupon()
+
   const member = catalog.find(p => p.sku === 'SA-MEMBER-ANNUAL')!
 
   const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = []
@@ -66,6 +87,7 @@ export async function POST(req: NextRequest) {
     source: 'store',
     userId: user?.id ?? '',
     lines: items.map(i => `${i.p.sku}:${i.qty}`).join(','),
+    referralCode,
   }
 
   let customer: string | undefined
@@ -85,7 +107,8 @@ export async function POST(req: NextRequest) {
       ...(customer ? { customer } : { customer_email: user?.email || undefined }),
       ...(!isSubscription && !customer ? { customer_creation: 'always' as const } : {}),
       ...(isSubscription ? { subscription_data } : { payment_intent_data: { metadata } }),
-      allow_promotion_codes: true,
+      // Stripe allows either a fixed discount or the promo-code box, not both.
+      ...(referralCode ? { discounts: [{ coupon: REFERRAL_COUPON_ID }] } : { allow_promotion_codes: true }),
       billing_address_collection: 'auto',
       ...(needsShipping ? { shipping_address_collection: { allowed_countries: countries } } : {}),
       ...(needsShipping && process.env.STRIPE_SHIPPING_RATE_ID ? { shipping_options: [{ shipping_rate: process.env.STRIPE_SHIPPING_RATE_ID }] } : {}),

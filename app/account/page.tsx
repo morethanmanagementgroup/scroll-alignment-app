@@ -41,6 +41,15 @@ export default function AccountPage() {
     }).catch(() => setState('error'))
   }, [])
 
+  const [dlMsg, setDlMsg] = useState('')
+  async function download(ent: string) {
+    setDlMsg('Preparing your download…')
+    const r = await authFetch(`/api/me/downloads/${ent}`)
+    const d = await r.json().catch(() => ({}))
+    if (d.url) { setDlMsg(''); window.location.href = d.url }
+    else setDlMsg(d.error || 'Download is unavailable right now.')
+  }
+
   async function openPortal() {
     setPortalMsg('Opening…')
     const r = await authFetch('/api/billing/portal', { method: 'POST' })
@@ -84,11 +93,17 @@ export default function AccountPage() {
                     {acct.entitlements.map((e, i) => (
                       <li key={i} className="flex flex-wrap justify-between gap-2 py-4 text-[14px]">
                         <span>{ENT_LABEL[e.entitlement] ?? e.entitlement}</span>
-                        <span className="text-scroll-bone-dim">{e.status}{e.expires_at ? ` · until ${date(e.expires_at)}` : ''}</span>
+                        <span className="flex items-center gap-4 text-scroll-bone-dim">
+                          {e.status}{e.expires_at ? ` · until ${date(e.expires_at)}` : ''}
+                          {e.entitlement === 'brainz365_digital' && e.status === 'active' && (
+                            <button onClick={() => download(e.entitlement)} className="text-scroll-gold underline-offset-4 hover:underline">Download PDF</button>
+                          )}
+                        </span>
                       </li>
                     ))}
                   </ul>
                 )}
+                {dlMsg && <p className="mt-3 text-[13px] text-scroll-bone-dim">{dlMsg}</p>}
                 <button onClick={openPortal} className="btn-ghost mt-8">Manage billing &amp; subscription</button>
                 {portalMsg && <p className="mt-3 text-[13px] text-scroll-bone-dim">{portalMsg}</p>}
               </section>

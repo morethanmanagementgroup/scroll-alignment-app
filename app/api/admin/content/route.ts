@@ -8,7 +8,7 @@ import { CONTENT_CATEGORIES, CONTENT_STATUSES, ContentStatus } from '@/lib/conte
 
 export const dynamic = 'force-dynamic'
 
-const FIELDS = ['title', 'brand', 'category', 'publish_at', 'campaign', 'media_url', 'media_type', 'caption', 'body', 'alt_text', 'product_sku', 'seo_title', 'seo_description'] as const
+const FIELDS = ['title', 'brand', 'category', 'publish_at', 'campaign', 'media_url', 'media_type', 'caption', 'body', 'alt_text', 'product_sku', 'seo_title', 'seo_description', 'thumbnail_url', 'link_url'] as const
 const PUBLISHING: ContentStatus[] = ['approved', 'scheduled', 'published']
 
 function pick(body: Record<string, unknown>) {
@@ -21,7 +21,9 @@ function pick(body: Record<string, unknown>) {
   if (out.brand && !['scroll', 'brainz', 'collab'].includes(String(out.brand))) delete out.brand
   if (out.category && !CONTENT_CATEGORIES.some(c => c.id === out.category)) delete out.category
   if (out.media_type && !['image', 'video'].includes(String(out.media_type))) out.media_type = null
-  if (typeof out.media_url === 'string' && !/^(https:\/\/|\/)/.test(out.media_url)) out.media_url = null
+  for (const k of ['media_url', 'thumbnail_url', 'link_url'] as const) {
+    if (typeof out[k] === 'string' && !/^(https:\/\/|\/)/.test(out[k] as string)) out[k] = null
+  }
   return out
 }
 

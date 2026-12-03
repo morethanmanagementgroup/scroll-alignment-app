@@ -8,6 +8,8 @@ import { stripe } from '@/lib/stripe'
 import { getAdminClient, updateServerFields, getProfile } from '@/lib/server/auth'
 import { DEFAULT_PRODUCTS, Entitlement, Product } from './catalog'
 import { getCatalogFresh as getCatalog } from './server'
+import { emailShell, escapeHtml, sendEmail } from '@/lib/server/email'
+import { APP_URL } from '@/lib/siteConfig'
 
 const LEGACY_PLAN_SKU: Record<string, string> = { annual: 'SA-MEMBER-ANNUAL', reading: 'SA-READING' }
 
@@ -82,6 +84,7 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
   // Idempotent on stripe_session_id.
   const { data: existing } = await db.from('orders').select('id').eq('stripe_session_id', session.id).maybeSingle()
   let orderId = existing?.id as string | undefined
+  const isNewOrder = !orderId
   if (!orderId) {
     const { data: order, error } = await db.from('orders').insert({
       stripe_session_id: session.id,
@@ -149,6 +152,81 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
       ...(customerId ? { stripeCustomerId: customerId } : {}),
       ...(subscriptionId ? { stripeSubscriptionId: subscriptionId } : {}),
     })
+  }
+
+  // One-time side effects, only the first time this order is recorded.
+  if (!isNewOrder) return
+  for (const { line, product } of products) {
+    if (product.requiresShipping) {
+      const { error } = await db.rpc('decrement_inventory', { p_sku: product.sku, p_qty: line.qty })
+      if (error) console.warn('[inventory]', product.sku, error.message)
+    }
+  }
+  const ref = session.metadata?.referralCode
+  if (ref) await recordReferral(ref, session.id, email, session.amount_total ?? 0)
+  if (email) {
+    await sendOrderConfirmation(email, {
+      lines: products.map(({ line, product }) => ({ name: product.name, qty: line.qty, amount: product.priceCents * line.qty })),
+      total: session.amount_total ?? 0,
+      discount: session.total_details?.amount_discount ?? 0,
+      shipping: session.total_details?.amount_shipping ?? 0,
+      ships: needsShipping,
+      preorder: isPreorder,
+      digital: products.some(x => x.product.entitlements.includes('brainz365_digital')),
+      isTest: !livemode,
+    })
+  }
+}
+
+const usd = (c: number) => `$${(c / 100).toFixed(2)}`
+
+async function sendOrderConfirmation(to: string, o: {
+  lines: { name: string; qty: number; amount: number }[]; total: number; discount: number; shipping: number
+  ships: boolean; preorder: boolean; digital: boolean; isTest: boolean
+}) {
+  const rows = o.lines.map(l => `<tr><td style="padding:8px 0;color:#F0EBE1">${escapeHtml(l.name)}${l.qty > 1 ? ` × ${l.qty}` : ''}</td><td align="right" style="padding:8px 0;color:#B8B0A4">${usd(l.amount)}</td></tr>`).join('')
+  const extra = [
+    o.discount ? `<tr><td style="padding:4px 0;color:#B8B0A4">Discount</td><td align="right" style="color:#B8B0A4">−${usd(o.discount)}</td></tr>` : '',
+    o.shipping ? `<tr><td style="padding:4px 0;color:#B8B0A4">Shipping</td><td align="right" style="color:#B8B0A4">${usd(o.shipping)}</td></tr>` : '',
+  ].join('')
+  const notes = [
+    o.digital ? `<p style="font-size:15px;line-height:1.7">Your digital journal is ready in <a href="${APP_URL}/account" style="color:#C9A96E">your account</a>.</p>` : '',
+    o.ships && o.preorder ? `<p style="font-size:15px;line-height:1.7">This is a preorder. We’ll email you tracking as soon as it ships.</p>` : '',
+    o.ships && !o.preorder ? `<p style="font-size:15px;line-height:1.7">We’ll email you tracking as soon as it ships.</p>` : '',
+  ].join('')
+  await sendEmail({
+    to,
+    subject: `${o.isTest ? '[TEST] ' : ''}Your order is confirmed`,
+    tags: [{ name: 'type', value: 'order_confirmation' }],
+    html: emailShell(`<p style="font-size:16px;line-height:1.7">Thank you. Your order is confirmed.</p>
+<table role="presentation" width="100%" style="border-top:1px solid #2A2A35;border-bottom:1px solid #2A2A35;margin:20px 0;font-size:15px">${rows}${extra}
+<tr><td style="padding:10px 0;color:#F0EBE1;border-top:1px solid #2A2A35">Total</td><td align="right" style="padding:10px 0;color:#C9A96E;border-top:1px solid #2A2A35">${usd(o.total)}</td></tr></table>
+${notes}
+<p style="font-size:14px;line-height:1.7;color:#B8B0A4">Receipts, orders and billing are always in <a href="${APP_URL}/account" style="color:#C9A96E">your account</a>.</p>`),
+  })
+}
+
+/** Credit the referrer (10% of the amount paid) once per checkout session. */
+async function recordReferral(code: string, sessionId: string, email: string | null, amountCents: number) {
+  if (!/^SCR[A-Z0-9]{6}$/.test(code)) return
+  const db = getAdminClient()
+  try {
+    const { data: dup } = await db.from('referrals').select('id').eq('stripe_session_id', sessionId).maybeSingle()
+    if (dup) return
+    const earned = Math.round(amountCents * 0.10) / 100
+    const { data: rows } = await db.from('user_profiles').select('id, profile').filter('profile->>referralCode', 'eq', code).limit(1)
+    const referrer = rows?.[0]
+    await db.from('referrals').insert({ referrer_code: code, referrer_user_id: referrer?.id ?? null, referred_email: email ?? '', stripe_session_id: sessionId, amount_earned: earned })
+    if (referrer) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      const p = referrer.profile as any
+      await db.from('user_profiles').update({
+        profile: { ...p, referralBalance: Number(((p.referralBalance ?? 0) + earned).toFixed(2)), referralCount: (p.referralCount ?? 0) + 1 },
+        updated_at: new Date().toISOString(),
+      }).eq('id', referrer.id)
+    }
+  } catch (e) {
+    console.warn('[referral]', e instanceof Error ? e.message : e)
   }
 }
 

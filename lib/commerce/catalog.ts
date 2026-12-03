@@ -46,6 +46,10 @@ export interface Product {
   /** Where the purchase actually happens when it isn't a plain cart item. */
   purchasePath?: string
   imageSlot?: string
+  /** Units in stock for physical items. null/undefined = not tracked. */
+  inventory?: number | null
+  /** Object path of the downloadable file in the private "products" bucket. */
+  downloadPath?: string
 }
 
 export const COLLECTIONS: Record<string, { title: string; brand: Brand | 'all'; blurb: string }> = {

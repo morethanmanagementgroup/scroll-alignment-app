@@ -11,12 +11,17 @@ const STATUSES: ProductStatus[] = ['hidden', 'coming_soon', 'waitlist', 'preorde
  * Falls back to the defaults if the table does not exist yet.
  */
 async function loadCatalog(): Promise<Product[]> {
-  let rows: { sku: string; price_cents: number | null; status: string | null; approval: string | null; name: string | null; summary: string | null }[] = []
+  let rows: { sku: string; price_cents: number | null; status: string | null; approval: string | null; name: string | null; summary: string | null; inventory?: number | null }[] = []
   try {
     const { data, error } = await getAdminClient()
       .from('products')
-      .select('sku, price_cents, status, approval, name, summary')
+      .select('sku, price_cents, status, approval, name, summary, inventory')
     if (!error && data) rows = data
+    else if (error) {
+      // Before the Dec 4 migration the inventory column doesn't exist yet.
+      const r = await getAdminClient().from('products').select('sku, price_cents, status, approval, name, summary')
+      if (!r.error && r.data) rows = r.data
+    }
   } catch {
     // No server credentials or table yet: defaults only.
   }
@@ -31,6 +36,7 @@ async function loadCatalog(): Promise<Product[]> {
       approval: o.approval === 'approved' || o.approval === 'proposed' ? (o.approval as Approval) : p.approval,
       name: o.name || p.name,
       summary: o.summary || p.summary,
+      inventory: typeof o.inventory === 'number' ? o.inventory : null,
     }
   })
 }
