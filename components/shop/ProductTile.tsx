@@ -9,7 +9,7 @@ const STATUS_LABEL: Record<string, string> = {
 export default function ProductTile({ p, tone = 'scroll' }: { p: Product; tone?: 'scroll' | 'brainz' }) {
   const b = tone === 'brainz'
   return (
-    <Link href={`/shop/product/${p.slug}`} className={`group block ${b ? 'bg-brainz-void' : 'bg-scroll-ink'} p-5`}>
+    <Link href={`/shop/product/${p.slug}`} className={`group block border ${b ? "border-brainz-umber/40 bg-brainz-void" : "border-scroll-border bg-scroll-ink"} p-5 transition-colors hover:border-scroll-gold/50`}>
       <MediaSlot slot={p.imageSlot ?? `product.${p.sku}`} tone={b ? 'brainz' : 'scroll'} sizes="(min-width:1024px) 30vw, 100vw" />
       <div className="mt-5 flex items-start justify-between gap-4">
         <div>

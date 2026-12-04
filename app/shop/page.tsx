@@ -36,7 +36,7 @@ export default async function ShopPage() {
                   <h2 className="font-display text-3xl md:text-4xl">{COLLECTIONS[c].title}</h2>
                   <Link href={`/shop/${c}`} className="text-[13px] text-scroll-bone-dim hover:text-scroll-bone">View all →</Link>
                 </div>
-                <div className="mt-8 grid gap-px bg-scroll-border sm:grid-cols-2 lg:grid-cols-3">
+                <div className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-3">
                   {items.map(p => <ProductTile key={p.sku} p={p} />)}
                 </div>
               </section>
