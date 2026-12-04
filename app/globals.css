@@ -208,4 +208,4 @@ html { scroll-behavior: smooth; }
 
 /* Media slot focal points: one image, different crop centre on phones. */
 .focal-img { object-position: var(--focal-m, center); }
-@media (min-width: 768px) { .focal-img { object-position: var(--focal, center); } }
+@media (min-width: 768px) and (min-aspect-ratio: 1/1) { .focal-img { object-position: var(--focal, center); } }

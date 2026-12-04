@@ -1,4 +1,4 @@
-import Image from 'next/image'
+import Image, { getImageProps } from 'next/image'
 import { Ratio } from '@/lib/media/assets'
 import { getMediaAsset } from '@/lib/media/server'
 import { IS_PREVIEW } from '@/lib/launch/config'
@@ -77,18 +77,20 @@ export default async function MediaSlot({ slot, tone = 'scroll', fill, priority,
         />
       ) : (
         <>
-          {a.mobileSrc && (
-            <Image src={a.mobileSrc} alt={a.alt} fill priority={priority} sizes="100vw" className="object-cover md:hidden" style={{ objectPosition: a.mobileFocal || a.focal || 'center' }} />
+          {a.mobileSrc ? (
+            // Art direction: phones and portrait tablets get the tall file, landscape screens the wide one.
+            <ArtDirected src={a.src!} mobileSrc={a.mobileSrc} alt={a.alt} priority={priority} sizes={sizes} focal={a.focal} mobileFocal={a.mobileFocal} />
+          ) : (
+            <Image
+              src={a.src!}
+              alt={a.alt}
+              fill
+              priority={priority}
+              sizes={sizes}
+              className="object-cover focal-img"
+              style={{ ['--focal' as string]: a.focal || 'center', ['--focal-m' as string]: a.mobileFocal || a.focal || 'center' }}
+            />
           )}
-          <Image
-            src={a.src!}
-            alt={a.alt}
-            fill
-            priority={priority}
-            sizes={sizes}
-            className={`object-cover ${a.mobileSrc ? 'max-md:hidden' : ''} focal-img`}
-            style={{ ['--focal' as string]: a.focal || 'center', ['--focal-m' as string]: a.mobileFocal || a.focal || 'center' }}
-          />
         </>
       )}
       {pending && (
@@ -102,5 +104,25 @@ export default async function MediaSlot({ slot, tone = 'scroll', fill, priority,
         </span>
       )}
     </div>
+  )
+}
+
+function ArtDirected({ src, mobileSrc, alt, priority, sizes, focal, mobileFocal }: {
+  src: string; mobileSrc: string; alt: string; priority?: boolean; sizes: string; focal?: string; mobileFocal?: string
+}) {
+  const common = { alt, fill: true, priority, sizes }
+  const { props: { srcSet: wide } } = getImageProps({ ...common, src })
+  const { props: { srcSet: tall, ...rest } } = getImageProps({ ...common, src: mobileSrc })
+  return (
+    <picture>
+      <source media="(min-width: 768px) and (min-aspect-ratio: 1/1)" srcSet={wide} sizes={sizes} />
+      <img
+        {...rest}
+        srcSet={tall}
+        alt={alt}
+        className="object-cover focal-img"
+        style={{ ...rest.style, ['--focal' as string]: focal || 'center', ['--focal-m' as string]: mobileFocal || focal || 'center' }}
+      />
+    </picture>
   )
 }

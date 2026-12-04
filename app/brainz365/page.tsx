@@ -70,7 +70,7 @@ export default async function Brainz365Page() {
             </div>
             <div className="lg:col-span-5 lg:col-start-8">
               <MediaSlot slot="brainz365.cover" priority sizes="(min-width:1024px) 40vw, 100vw" />
-              <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-scroll-bone-dim/70">Concept cover. Final product may differ.</p>
+              <p className="mt-3 text-[11px] uppercase tracking-[0.2em] text-scroll-bone-dim/70">Concept image. The final journal cover is in production.</p>
             </div>
           </div>
         </section>
