@@ -196,6 +196,9 @@ export interface StorageAdapter {
   saveDailyScroll(scroll: DailyScroll): void
   getJournalEntries(): JournalEntry[]
   saveJournalEntry(entry: JournalEntry): void
+  getDailyJournal(date: string): DailyJournal | null
+  saveDailyJournal(journal: DailyJournal): void
+  getAllDailyJournals(): DailyJournal[]
   getRoutine(date: string): Routine | null
   saveRoutine(routine: Routine): void
   getAdminThemes(): AdminDailyTheme[]

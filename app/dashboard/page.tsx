@@ -54,11 +54,11 @@ export default function DashboardPage() {
     setCompletions({
       morning: !!storage.getRoutine(today)?.morningCompleted,
       main:    (ds.completionScore ?? 0) >= 50,
-      journal: !!(storage as any).getDailyJournal(today),
+      journal: !!storage.getDailyJournal(today),
       evening: !!storage.getRoutine(today)?.eveningCompleted,
     })
     // Load today's three-session journal
-    const dj = (storage as any).getDailyJournal(today)
+    const dj = storage.getDailyJournal(today)
     setTodayJournal(dj ?? null)
 
     setLoading(false)

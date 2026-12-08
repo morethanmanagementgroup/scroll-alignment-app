@@ -71,11 +71,11 @@ export default function JournalPage() {
     setUser(u)
 
     // Load today's journal
-    const j = (storage as any).getDailyJournal(today)
+    const j = storage.getDailyJournal(today)
     if (j) setJournal(j)
 
     // Load history
-    const all = (storage as any).getAllDailyJournals() as DailyJournal[]
+    const all = storage.getAllDailyJournals() as DailyJournal[]
     setHistory(all.filter(j => j.date !== today))
   }, [router, today])
 
@@ -99,7 +99,7 @@ export default function JournalPage() {
     }
     const updated: DailyJournal = { ...journal, [activeSession]: session }
     setJournal(updated)
-    ;(storage as any).saveDailyJournal(updated)
+    ;storage.saveDailyJournal(updated)
     setSaving(false)
     setSaved(true)
     setTimeout(() => {
