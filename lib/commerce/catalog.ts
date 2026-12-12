@@ -50,6 +50,12 @@ export interface Product {
   inventory?: number | null
   /** Object path of the downloadable file in the private "products" bucket. */
   downloadPath?: string
+  /**
+   * Name of the env var holding this product's Stripe Price ID. When set on a
+   * product, checkout charges that Price (after checking its amount matches
+   * priceCents) and refuses to sell the product if the Price is missing.
+   */
+  stripePriceEnv?: string
 }
 
 export const COLLECTIONS: Record<string, { title: string; brand: Brand | 'all'; blurb: string }> = {
@@ -119,6 +125,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     billing: 'one_time',
     priceCents: 3333,
     status: 'waitlist',
+    stripePriceEnv: 'STRIPE_PRICE_B365_DIGITAL',
     approval: 'approved',
     summary: 'The Scroll Alignment Journal in your account, with links to the meditations and media that accompany it.',
     details: ['365 daily entries in four phases', 'Available in your Scroll Alignment account', 'Linked guided media as it is released'],
@@ -136,7 +143,9 @@ export const DEFAULT_PRODUCTS: Product[] = [
     kind: 'physical',
     billing: 'one_time',
     priceCents: 5555,
-    status: 'waitlist',
+    // Final artwork and fulfilment are still pending: shown as "Coming soon", never purchasable.
+    status: 'coming_soon',
+    stripePriceEnv: 'STRIPE_PRICE_B365_PHYSICAL',
     approval: 'approved',
     summary: 'The printed edition of the Scroll Alignment Journal. Shipping is calculated at checkout.',
     details: ['365 daily entries in four phases', 'Printed pages link to guided media by QR code', 'Shipping and taxes calculated at checkout'],
@@ -226,7 +235,8 @@ export function isPurchasable(p: Product, opts: { testMode: boolean }): boolean 
   if (p.approval !== 'approved' || p.status === 'hidden') return false
   if (p.status === 'live' || p.status === 'preorder') return true
   // In Stripe test mode (previews) waitlist items can be test-purchased end to end.
-  return opts.testMode && (p.status === 'waitlist' || p.status === 'coming_soon')
+  // "Coming soon" items are never purchasable, not even in test mode.
+  return opts.testMode && p.status === 'waitlist'
 }
 
 export function productsIn(products: Product[], collection: string): Product[] {

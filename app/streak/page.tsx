@@ -1,4 +1,5 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
 import { useEffect, useState, useMemo } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
@@ -75,7 +76,7 @@ function computeAllStreaks(data: DayData[]): number[] {
   return streaks.sort((a, b) => b - a)
 }
 
-export default function StreakPage() {
+function StreakPage() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
@@ -270,4 +271,8 @@ export default function StreakPage() {
       </div>
     </div>
   )
+}
+
+export default function StreakPageGated() {
+  return <PaidGate><StreakPage /></PaidGate>
 }

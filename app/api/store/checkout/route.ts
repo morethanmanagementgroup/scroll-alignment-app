@@ -4,8 +4,8 @@ import { NextRequest, NextResponse } from 'next/server'
 import type Stripe from 'stripe'
 import { stripe } from '@/lib/stripe'
 import { getAuthUser, getAdminClient } from '@/lib/server/auth'
-import { getCatalogFresh, paymentMode } from '@/lib/commerce/server'
-import { isPurchasable, Product } from '@/lib/commerce/catalog'
+import { getCatalogFresh, paymentMode, purchaseReadiness } from '@/lib/commerce/server'
+import { Product } from '@/lib/commerce/catalog'
 import { APP_URL } from '@/lib/siteConfig'
 
 export const dynamic = 'force-dynamic'
@@ -33,10 +33,12 @@ export async function POST(req: NextRequest) {
   }
   if (merged.size === 0) return NextResponse.json({ error: 'Your cart is empty.' }, { status: 400 })
 
-  const items: { p: Product; qty: number }[] = []
+  const items: { p: Product; qty: number; priceId: string | null }[] = []
   for (const [sku, qty] of Array.from(merged.entries())) {
     const p = catalog.find(x => x.sku === sku)
-    if (!p || !isPurchasable(p, { testMode: mode.testMode })) {
+    const ready = p ? await purchaseReadiness(p) : null
+    if (!p || !ready?.purchasable) {
+      if (ready?.reason) console.warn('[store-checkout] blocked', sku, ready.reason)
       return NextResponse.json({ error: `${p?.name ?? sku} isn’t available to buy yet.` }, { status: 400 })
     }
     if (p.purchasePath) {
@@ -45,7 +47,7 @@ export async function POST(req: NextRequest) {
     if (p.requiresShipping && typeof p.inventory === 'number' && p.inventory < qty) {
       return NextResponse.json({ error: p.inventory === 0 ? `${p.name} is sold out.` : `Only ${p.inventory} of ${p.name} left.` }, { status: 409 })
     }
-    items.push({ p, qty: p.billing === 'annual' ? 1 : qty })
+    items.push({ p, qty: p.billing === 'annual' ? 1 : qty, priceId: ready.price?.priceId ?? null })
   }
   const annual = items.filter(i => i.p.billing === 'annual')
   if (annual.length > 1) return NextResponse.json({ error: 'Only one membership or bundle per order.' }, { status: 400 })
@@ -67,8 +69,11 @@ export async function POST(req: NextRequest) {
 
   const line_items: Stripe.Checkout.SessionCreateParams.LineItem[] = []
   let subscription_data: Stripe.Checkout.SessionCreateParams.SubscriptionData | undefined
-  for (const { p, qty } of items) {
-    if (p.kind === 'bundle') {
+  for (const { p, qty, priceId } of items) {
+    if (priceId) {
+      // Product wired to a Stripe Price; purchaseReadiness already checked its amount matches the catalog.
+      line_items.push({ quantity: qty, price: priceId })
+    } else if (p.kind === 'bundle') {
       // Bundle: pay the bundle price today; membership renews at the membership price after the first year.
       line_items.push({ quantity: 1, price_data: { currency: 'usd', unit_amount: p.priceCents, product_data: { name: p.name, description: p.summary, metadata: { sku: p.sku } } } })
       line_items.push({ quantity: 1, price_data: { currency: 'usd', unit_amount: member.priceCents, recurring: { interval: 'year' }, product_data: { name: `${member.name} (renewal)`, metadata: { sku: member.sku } } } })

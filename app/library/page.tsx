@@ -1,4 +1,5 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -8,7 +9,7 @@ import Card from '@/components/ui/Card'
 import { storage, formatDate, formatDateShort } from '@/lib/storage'
 import type { DailyScroll, JournalEntry } from '@/lib/types'
 
-export default function LibraryPage() {
+function LibraryPage() {
   const router = useRouter()
   const [isPaid, setIsPaid] = useState(false)
   const [tab, setTab] = useState<'scrolls' | 'journals' | 'report'>('scrolls')
@@ -120,4 +121,8 @@ export default function LibraryPage() {
       </div>
     </div>
   )
+}
+
+export default function LibraryPageGated() {
+  return <PaidGate><LibraryPage /></PaidGate>
 }

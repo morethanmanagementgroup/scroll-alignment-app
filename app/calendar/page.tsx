@@ -1,4 +1,5 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
@@ -14,7 +15,7 @@ function getFirstDayOfMonth(year: number, month: number) {
   return new Date(year, month, 1).getDay()
 }
 
-export default function CalendarPage() {
+function CalendarPage() {
   const router = useRouter()
   const [isPaid, setIsPaid] = useState(false)
   const today = getTodayString()
@@ -141,4 +142,8 @@ export default function CalendarPage() {
       </div>
     </div>
   )
+}
+
+export default function CalendarPageGated() {
+  return <PaidGate><CalendarPage /></PaidGate>
 }

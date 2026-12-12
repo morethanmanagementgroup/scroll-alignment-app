@@ -1,4 +1,5 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
@@ -33,7 +34,7 @@ type View =
 
 const ANGLE_STROKE: Record<AngleName, string> = { MC: 'solid', IC: 'dashed', ASC: 'solid', DSC: 'dotted' }
 
-export default function MapPage() {
+function MapPage() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [view, setView] = useState<View>({ kind: 'loading' })
@@ -320,4 +321,8 @@ function Method({ data }: { data: NatalMapResult }) {
       </div>
     </details>
   )
+}
+
+export default function MapPageGated() {
+  return <PaidGate><MapPage /></PaidGate>
 }

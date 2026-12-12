@@ -8,6 +8,8 @@ import ContentFeed from '@/components/brainz/ContentFeed'
 import { getPublishedContent } from '@/lib/content/server'
 import { TRANSMISSION_CATEGORIES } from '@/lib/content/types'
 import { SOCIAL_LINKS } from '@/lib/launch/config'
+import { getCatalog } from '@/lib/commerce/server'
+import { formatPrice } from '@/lib/commerce/catalog'
 
 export const revalidate = 120
 
@@ -26,6 +28,9 @@ const RHYTHM = [
 ]
 
 export default async function BrainzPage() {
+  const catalog = await getCatalog()
+  const sku = (id: string) => catalog.find(p => p.sku === id)!
+  const digital = sku('B365-DIGITAL'), physical = sku('B365-PHYSICAL'), reading = sku('SA-READING'), member = sku('SA-MEMBER-ANNUAL')
   const [transmissions, diaries, studios] = await Promise.all([
     getPublishedContent({ brand: 'brainz', categories: TRANSMISSION_CATEGORIES, limit: 6 }),
     getPublishedContent({ brand: 'brainz', categories: ['earth_diaries'], limit: 6 }),
@@ -170,7 +175,29 @@ export default async function BrainzPage() {
               <p className="mt-8 max-w-md text-[15px] leading-relaxed text-brainz-sand">
                 The Scroll Alignment Journal: a guided year in four phases, written in collaboration with Brainz.
               </p>
-              <Link href="/brainz365" className="btn-brainz mt-10">Explore the journal</Link>
+              <dl className="mt-8 grid max-w-md grid-cols-2 gap-px border border-brainz-sand/20 bg-brainz-sand/20 font-mono text-[12px] uppercase tracking-[0.14em]">
+                <div className="bg-brainz-void p-4"><dt className="text-brainz-sand/80">Digital</dt><dd className="mt-2 text-xl text-brainz-bone">{formatPrice(digital.priceCents)}</dd></div>
+                <div className="bg-brainz-void p-4"><dt className="text-brainz-sand/80">Printed</dt><dd className="mt-2 text-xl text-brainz-bone">{formatPrice(physical.priceCents)}{physical.status === 'coming_soon' && <span className="block text-[11px] text-brainz-sand">Coming soon</span>}</dd></div>
+              </dl>
+              <Link href="/brainz365" className="btn-brainz mt-10">Explore Brainz 365</Link>
+            </div>
+          </div>
+        </section>
+
+        {/* SCROLL ALIGNMENT */}
+        <section id="scroll-alignment" className="scroll-mt-20 border-t border-brainz-sand/10 px-5 py-24 md:px-8 md:py-32">
+          <div className="mx-auto grid max-w-7xl gap-12 md:grid-cols-2 md:items-center">
+            <div>
+              <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-brainz-sand">Home base</p>
+              <h2 className="mt-6 font-brainz text-5xl leading-none md:text-7xl">Go deeper with Scroll Alignment.</h2>
+              <p className="mt-6 max-w-md text-[15px] leading-relaxed text-brainz-sand">
+                Brainz lives inside Scroll Alignment. Start with your birth-code reading, then make it a daily practice with a Daily Scroll written for you, your journal and My Map.
+              </p>
+            </div>
+            <div className="flex flex-col gap-4 md:items-start">
+              <Link href="/onboarding?utm_source=brainz&utm_medium=site" className="btn-brainz">Start my reading · {formatPrice(reading.priceCents)}</Link>
+              <p className="font-mono text-[12px] uppercase tracking-[0.14em] text-brainz-sand/80">Or become a member for {formatPrice(member.priceCents)}/year. Cancel any time.</p>
+              <Link href="/signin" className="font-mono text-[12px] uppercase tracking-[0.18em] text-brainz-bone underline underline-offset-4">Already a member? Sign in →</Link>
             </div>
           </div>
         </section>

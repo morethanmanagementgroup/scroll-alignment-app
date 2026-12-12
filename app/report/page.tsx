@@ -1,4 +1,5 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
@@ -88,7 +89,7 @@ function ErrorScreen({ onRetry }: { onRetry: () => void }) {
 }
 
 // ── Main report page ──────────────────────────────────────────
-export default function ReportPage() {
+function ReportPage() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [report, setReport] = useState<FullScrollReport | null>(null)
@@ -326,4 +327,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       {children}
     </div>
   )
+}
+
+export default function ReportPageGated() {
+  return <PaidGate><ReportPage /></PaidGate>
 }

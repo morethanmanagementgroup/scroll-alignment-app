@@ -4,15 +4,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { getAdminClient, getAuthUser } from '@/lib/server/auth'
 import { adminRoleOf } from '@/lib/server/admin'
+import { DOWNLOAD_FILES, downloadPathFor } from '@/lib/commerce/delivery'
 
 export const dynamic = 'force-dynamic'
 
-const FILES: Record<string, { env: string; fallback: string; name: string }> = {
-  brainz365_digital: { env: 'B365_DIGITAL_FILE', fallback: 'brainz365/Brainz365_Digital_Journal.pdf', name: 'Brainz365-Digital-Journal.pdf' },
-}
-
 export async function GET(req: NextRequest, { params }: { params: { entitlement: string } }) {
-  const file = FILES[params.entitlement]
+  const file = DOWNLOAD_FILES[params.entitlement]
   if (!file) return NextResponse.json({ error: 'Not found' }, { status: 404 })
   const user = await getAuthUser(req)
   if (!user) return NextResponse.json({ error: 'Sign in to download' }, { status: 401 })
@@ -26,7 +23,7 @@ export async function GET(req: NextRequest, { params }: { params: { entitlement:
     if (!data?.length) return NextResponse.json({ error: 'This download isn’t part of your purchases.' }, { status: 403 })
   }
 
-  const path = process.env[file.env] || file.fallback
+  const path = downloadPathFor(params.entitlement)!
   const { data, error } = await db.storage.from('products').createSignedUrl(path, 600, { download: file.name })
   if (error || !data?.signedUrl) {
     return NextResponse.json({ error: 'The file isn’t available yet. We’ll email you the moment it is.' }, { status: 404 })

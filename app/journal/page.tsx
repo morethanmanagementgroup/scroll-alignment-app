@@ -1,4 +1,5 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
@@ -52,7 +53,7 @@ const ENERGY_LABELS: Record<number, string> = {
 }
 
 // ── Component ─────────────────────────────────────────────────────
-export default function JournalPage() {
+function JournalPage() {
   const router = useRouter()
   const [user, setUser]           = useState<User | null>(null)
   const [today]                   = useState(getTodayString())
@@ -344,4 +345,8 @@ export default function JournalPage() {
       </div>
     </div>
   )
+}
+
+export default function JournalPageGated() {
+  return <PaidGate><JournalPage /></PaidGate>
 }

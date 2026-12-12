@@ -1,4 +1,5 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
@@ -14,7 +15,7 @@ import { generateReferralCode } from '@/lib/referral'
 import { saveToCloud } from '@/lib/supabaseSync'
 import type { User, DailyScroll, DailyJournal } from '@/lib/types'
 
-export default function DashboardPage() {
+function DashboardPage() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [scroll, setScroll] = useState<DailyScroll | null>(null)
@@ -269,4 +270,8 @@ function LoadingDashboard() {
       </div>
     </div>
   )
+}
+
+export default function DashboardPageGated() {
+  return <PaidGate><DashboardPage /></PaidGate>
 }

@@ -1,4 +1,5 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
@@ -13,7 +14,7 @@ import type { User } from '@/lib/types'
 
 const FOCUS_AREAS = Object.keys(FOCUS_MESSAGES) as (keyof typeof FOCUS_MESSAGES)[]
 
-export default function SettingsPage() {
+function SettingsPage() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [tab, setTab] = useState<'profile' | 'intention' | 'notifications' | 'data'>('profile')
@@ -382,4 +383,8 @@ export default function SettingsPage() {
       </div>
     </div>
   )
+}
+
+export default function SettingsPageGated() {
+  return <PaidGate><SettingsPage /></PaidGate>
 }

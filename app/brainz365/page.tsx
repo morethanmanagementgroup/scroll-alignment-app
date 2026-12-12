@@ -6,8 +6,8 @@ import MediaSlot from '@/components/media/MediaSlot'
 import WaitlistForm from '@/components/site/WaitlistForm'
 import Countdown from '@/components/site/Countdown'
 import AddToCart from '@/components/shop/AddToCart'
-import { getCatalog, paymentMode } from '@/lib/commerce/server'
-import { formatPrice, isPurchasable, isVisible } from '@/lib/commerce/catalog'
+import { getCatalog, paymentMode, purchasableMap } from '@/lib/commerce/server'
+import { formatPrice, isVisible } from '@/lib/commerce/catalog'
 import { LAUNCH_AT, SHOW_PROPOSED } from '@/lib/launch/config'
 
 export const revalidate = 300
@@ -45,7 +45,8 @@ export default async function Brainz365Page() {
   const physical = catalog.find(p => p.sku === 'B365-PHYSICAL')!
   const member = catalog.find(p => p.sku === 'SA-MEMBER-ANNUAL')!
   const bundles = catalog.filter(p => p.kind === 'bundle' && isVisible(p, SHOW_PROPOSED))
-  const canBuy = (p: typeof digital) => mode.allowed && isPurchasable(p, { testMode: mode.testMode })
+  const buyable = await purchasableMap([digital, physical, ...bundles])
+  const canBuy = (p: typeof digital) => !!buyable[p.sku]
 
   return (
     <div className="min-h-screen bg-scroll-ink text-scroll-bone">
@@ -165,13 +166,25 @@ export default async function Brainz365Page() {
               {[digital, physical].map((p, i) => (
                 <div key={p.sku} className={`p-8 md:p-12 ${i === 1 ? 'border-t border-scroll-border md:border-l md:border-t-0' : ''}`}>
                   <p className="eyebrow text-scroll-bone-dim">{p.kind === 'physical' ? 'Printed edition' : 'Digital edition'}</p>
-                  <p className="mt-4 font-display text-6xl">{formatPrice(p.priceCents)}</p>
+                  <p className="mt-4 font-display text-6xl">
+                    {formatPrice(p.priceCents)}
+                    {p.status === 'coming_soon' && <span className="ml-3 align-middle font-sans text-[13px] uppercase tracking-[0.18em] text-scroll-gold">· Coming soon</span>}
+                  </p>
                   <p className="mt-1 text-[13px] text-scroll-bone-dim">one time{p.requiresShipping ? ' · plus shipping and applicable taxes' : ' · plus applicable taxes'}</p>
                   <ul className="mt-8 space-y-3 text-[14px] text-scroll-bone-dim">
                     {p.details.map(d => <li key={d}>{d}</li>)}
                   </ul>
                   <div className="mt-10">
-                    {canBuy(p) ? <AddToCart sku={p.sku} testMode={mode.testMode} label={p.status === 'preorder' ? 'Preorder' : 'Add to cart'} /> : <Link href="#waitlist" className="btn-ghost w-full">Join the waitlist</Link>}
+                    {canBuy(p) ? (
+                      <AddToCart sku={p.sku} testMode={mode.testMode} label={p.status === 'preorder' ? 'Preorder' : 'Add to cart'} />
+                    ) : p.status === 'coming_soon' ? (
+                      <div className="flex flex-col gap-3">
+                        <button type="button" disabled aria-disabled="true" className="btn-ghost w-full cursor-not-allowed opacity-50">Coming soon</button>
+                        <Link href="#waitlist" className="text-center text-[12px] underline underline-offset-4 text-scroll-bone-dim">Get notified when it opens</Link>
+                      </div>
+                    ) : (
+                      <Link href="#waitlist" className="btn-ghost w-full">Join the waitlist</Link>
+                    )}
                   </div>
                 </div>
               ))}
