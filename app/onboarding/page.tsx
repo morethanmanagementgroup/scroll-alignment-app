@@ -1,4 +1,5 @@
 'use client'
+import { readAttribution } from '@/components/site/AttributionCapture'
 import { useState } from 'react'
 import PlaceSearch from '@/components/astro/PlaceSearch'
 import type { Place } from '@/lib/astro/types'
@@ -124,6 +125,7 @@ export default function OnboardingPage() {
         referralBalance: 0,
         referralCount: 0,
         createdAt: new Date().toISOString(),
+        attribution: readAttribution() ?? undefined,
       }
 
       // Check for a pending payment (from success page before account existed).

@@ -36,7 +36,7 @@ export async function GET(req: NextRequest) {
   // Confirm with a POST so link scanners can't unsubscribe people by prefetching.
   return page(
     'Unsubscribe?',
-    `<form method="post"><p style="color:#B8B0A4">${k === 'daily' ? 'Stop receiving the Daily Scroll email.' : 'Stop receiving list updates from us.'}</p>
+    `<form method="post"><p style="color:#B8B0A4">${k === 'daily' ? 'Stop receiving the Daily Alignment email.' : 'Stop receiving list updates from us.'}</p>
 <button style="background:#C9A96E;color:#07070C;border:0;padding:12px 22px;font-size:15px;cursor:pointer">Unsubscribe</button></form>`,
   )
 }
@@ -46,7 +46,7 @@ export async function POST(req: NextRequest) {
   try {
     const ok = await apply(p.get('k') ?? '', p.get('id') ?? '', p.get('t') ?? '')
     if (!ok) return page('Link not valid', '<p style="color:#B8B0A4">This unsubscribe link is invalid.</p>', 400)
-    return page('You’re unsubscribed', '<p style="color:#B8B0A4">You won’t receive these emails any more. Members can turn the Daily Scroll back on in Settings.</p>')
+    return page('You’re unsubscribed', '<p style="color:#B8B0A4">You won’t receive these emails any more. Members can turn the Daily Alignment back on in Settings.</p>')
   } catch (e) {
     console.error('[unsubscribe]', e)
     return page('Something went wrong', '<p style="color:#B8B0A4">Please try again in a moment.</p>', 500)

@@ -40,6 +40,8 @@ export interface User {
   // resolved UTC instant. Server-owned: written only by /api/birth/confirm.
   birthChart?: BirthChartRecord
   createdAt: string          // ISO 8601
+  /** First-touch campaign values (utm_*, landing page) captured at sign-up. Marketing only; not trusted for access. */
+  attribution?: Record<string, string>
 }
 
 // ─── Scroll Snapshot (Free) ───────────────────────────────────

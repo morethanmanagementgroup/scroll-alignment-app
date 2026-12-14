@@ -46,7 +46,7 @@ function LibraryPage() {
 
           <div className="flex gap-2 mb-8">
             {[
-              { key: 'scrolls',  label: 'Daily Scrolls' },
+              { key: 'scrolls',  label: 'Daily Alignments' },
               { key: 'journals', label: 'Journal Entries' },
               { key: 'report',   label: 'Full Report' },
             ].map(t => (
@@ -62,7 +62,7 @@ function LibraryPage() {
           {tab === 'scrolls' && (
             <div className="space-y-4 animate-fade-in">
               {scrolls.length === 0 ? (
-                <p className="text-center text-scroll-bone-dim py-12">Your daily scrolls will appear here as they are generated.</p>
+                <p className="text-center text-scroll-bone-dim py-12">Your Daily Alignments will appear here as they are generated.</p>
               ) : scrolls.map(s => (
                 <Card key={s.date}>
                   <div className="flex items-center justify-between mb-3">

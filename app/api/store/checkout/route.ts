@@ -16,6 +16,15 @@ async function ensureReferralCoupon() {
   catch { await stripe.coupons.create({ id: REFERRAL_COUPON_ID, percent_off: 10, duration: 'once', name: 'Scroll Referral — 10% off' }) }
 }
 
+function attributionMeta(raw: unknown): Record<string, string> {
+  const a = raw && typeof raw === 'object' ? (raw as Record<string, unknown>) : {}
+  const out: Record<string, string> = {}
+  for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) {
+    if (typeof a[k] === 'string' && a[k]) out[k] = String(a[k]).slice(0, 120)
+  }
+  return out
+}
+
 export async function POST(req: NextRequest) {
   const mode = paymentMode()
   if (!mode.allowed) return NextResponse.json({ error: mode.reason }, { status: 403 })
@@ -73,7 +82,7 @@ export async function POST(req: NextRequest) {
     if (priceId) {
       // Product wired to a Stripe Price; purchaseReadiness already checked its amount matches the catalog.
       line_items.push({ quantity: qty, price: priceId })
-    } else if (p.kind === 'bundle') {
+    } else if (p.kind === 'bundle' && p.includes?.includes('SA-MEMBER-ANNUAL')) {
       // Bundle: pay the bundle price today; membership renews at the membership price after the first year.
       line_items.push({ quantity: 1, price_data: { currency: 'usd', unit_amount: p.priceCents, product_data: { name: p.name, description: p.summary, metadata: { sku: p.sku } } } })
       line_items.push({ quantity: 1, price_data: { currency: 'usd', unit_amount: member.priceCents, recurring: { interval: 'year' }, product_data: { name: `${member.name} (renewal)`, metadata: { sku: member.sku } } } })
@@ -93,6 +102,7 @@ export async function POST(req: NextRequest) {
     userId: user?.id ?? '',
     lines: items.map(i => `${i.p.sku}:${i.qty}`).join(','),
     referralCode,
+    ...attributionMeta(body?.attribution),
   }
 
   let customer: string | undefined

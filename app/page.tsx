@@ -67,7 +67,7 @@ export default async function HomePage() {
                   Scroll Alignment reads your birth code, the life path, zodiac and elemental nature you were born with, and cross-references it with the season you are in now.
                 </p>
                 <p>
-                  Then it turns that into something you can live: a personal reading, a Daily Scroll each morning, a private journal, and a map of where on Earth you feel most aligned.
+                  Then it turns that into something you can live: a personal reading, a Daily Alignment each morning, a private journal, and a map of where on Earth you feel most aligned.
                 </p>
               </div>
             </div>
@@ -108,14 +108,14 @@ export default async function HomePage() {
         <section id="daily-scroll" className="scroll-mt-20 px-5 py-28 md:px-8 md:py-40">
           <div className="mx-auto grid max-w-7xl gap-16 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <p className="eyebrow text-scroll-gold/80">The Daily Scroll</p>
+              <p className="eyebrow text-scroll-gold/80">The Daily Alignment</p>
               <h2 className="mt-6 font-display text-4xl font-light leading-tight md:text-6xl">Every morning, a page written for you.</h2>
               <p className="mt-6 text-[15px] leading-relaxed text-scroll-bone-dim">
                 Today’s theme, a spiritual assignment, the shadow to watch, a power move, an affirmation and a journal prompt, shaped by your birth code and your current focus.
               </p>
               <div className="mt-12 hidden lg:block"><MediaSlot slot="scroll.daily" sizes="(min-width:1024px) 40vw, 100vw" /></div>
             </div>
-            <article className="lg:col-span-6 lg:col-start-7" aria-label="Sample Daily Scroll">
+            <article className="lg:col-span-6 lg:col-start-7" aria-label="Sample Daily Alignment">
               <div className="border-y border-scroll-border py-6">
                 <p className="eyebrow text-scroll-bone-dim/70">Sample · Thursday</p>
                 <p className="mt-2 font-display text-3xl">Refinement &amp; problem-solving</p>
@@ -209,7 +209,7 @@ export default async function HomePage() {
               <p className="mt-1 text-[13px] text-scroll-bone-dim">per year</p>
               <ul className="mt-8 space-y-3 text-[14px] text-scroll-bone-dim">
                 <li>Everything in the full reading</li>
-                <li>Your personalized Daily Scroll, every day</li>
+                <li>Your personalized Daily Alignment, every day</li>
                 <li>Journal, routines, streaks and calendar</li>
                 <li>My Map astrocartography</li>
               </ul>

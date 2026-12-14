@@ -2,17 +2,23 @@
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
-import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import { storage } from '@/lib/storage'
 import { getStoredReferralCode, clearReferralCode } from '@/lib/referral'
 import type { User } from '@/lib/types'
+import { authFetch } from '@/lib/clientAuth'
+import { readAttribution } from '@/components/site/AttributionCapture'
+import { usePrices } from '@/lib/commerce/usePrices'
 
 export default function UnlockPage() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [loading, setLoading] = useState<'reading' | 'annual' | null>(null)
   const [referralCode, setReferralCode] = useState<string | null>(null)
+  const { price, cents } = usePrices()
+  const reading = price('SA-READING')
+  const member = price('SA-MEMBER-ANNUAL')
+  const perMonth = `$${(cents('SA-MEMBER-ANNUAL') / 1200).toFixed(2)}`
 
   useEffect(() => {
     const u = storage.getUser()
@@ -27,10 +33,9 @@ export default function UnlockPage() {
     setLoading(plan)
     const referralCode = getStoredReferralCode()
     try {
-      const res = await fetch('/api/checkout', {
+      const res = await authFetch('/api/checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email: user.email, userId: user.id, plan, referralCode: referralCode || undefined }),
+        body: JSON.stringify({ email: user.email, userId: user.id, plan, referralCode: referralCode || undefined, attribution: readAttribution() ?? undefined }),
       })
       const data = await res.json()
       if (data.url) {
@@ -74,11 +79,11 @@ export default function UnlockPage() {
         {/* Pricing Cards */}
         <div className="grid md:grid-cols-2 gap-6 mb-12 animate-slide-up">
 
-          {/* $3.33 One-Time Reading */}
+          {/* One-time reading */}
           <div className="scroll-card border border-scroll-border rounded-2xl p-8 flex flex-col">
             <p className="text-scroll-gold/60 text-xs tracking-wider uppercase mb-4">Full Reading</p>
             <div className="mb-6">
-              <p className="font-serif text-5xl text-scroll-gold mb-1">$3.33</p>
+              <p className="font-serif text-5xl text-scroll-gold mb-1">{reading}</p>
               <p className="text-scroll-bone-dim/50 text-xs">One time · Yours permanently</p>
             </div>
             <ul className="space-y-3 mb-8 flex-1">
@@ -103,14 +108,14 @@ export default function UnlockPage() {
               disabled={loading === 'annual'}
               onClick={() => handleCheckout('reading')}
             >
-              Get My Full Reading — $3.33
+              Get My Full Reading — {reading}
             </Button>
             <p className="text-scroll-bone-dim/30 text-xs text-center mt-3">
               Apple Pay, Google Pay, or card accepted
             </p>
           </div>
 
-          {/* $33/year Annual */}
+          {/* Annual membership */}
           <div className="relative scroll-card-gold border border-scroll-gold/40 rounded-2xl p-8 flex flex-col">
             <div className="absolute -top-3 left-1/2 -translate-x-1/2">
               <span className="bg-scroll-gold text-scroll-black text-xs font-bold px-4 py-1 rounded-full tracking-wide">
@@ -119,8 +124,8 @@ export default function UnlockPage() {
             </div>
             <p className="text-scroll-gold/80 text-xs tracking-wider uppercase mb-4 mt-2">Annual Access</p>
             <div className="mb-6">
-              <p className="font-serif text-5xl text-scroll-gold mb-1">$33<span className="text-2xl">/yr</span></p>
-              <p className="text-scroll-bone-dim/50 text-xs">$2.75/month · Cancel anytime</p>
+              <p className="font-serif text-5xl text-scroll-gold mb-1">{member}<span className="text-2xl">/yr</span></p>
+              <p className="text-scroll-bone-dim/50 text-xs">{perMonth}/month · Cancel anytime</p>
             </div>
             <ul className="space-y-3 mb-8 flex-1">
               {[
@@ -144,7 +149,7 @@ export default function UnlockPage() {
               disabled={loading === 'reading'}
               onClick={() => handleCheckout('annual')}
             >
-              Get Annual Access — $33/yr
+              Get Annual Access — {member}/yr
             </Button>
             <p className="text-scroll-bone-dim/30 text-xs text-center mt-3">
               Apple Pay, Google Pay, or card accepted
@@ -152,20 +157,11 @@ export default function UnlockPage() {
           </div>
         </div>
 
-        {/* Testimonials */}
-        <div className="space-y-4 animate-slide-up">
-          <p className="text-scroll-bone-dim/50 text-xs text-center tracking-widest uppercase mb-6">What readers say</p>
-          {[
-            { quote: 'The business pattern section alone was worth it. I have been building from the wrong model for two years. Now I know why.', name: 'Life Path 8, Ox' },
-            { quote: 'The shadow section said the thing I have been circling around for five years without being able to name it.', name: 'Life Path 7, Snake' },
-            { quote: 'I read it three times. Each time something different lands. This is not content — it is a mirror.', name: 'Life Path 3, Dragon' },
-          ].map(t => (
-            <Card key={t.name} variant="dark" className="border-scroll-border/50">
-              <p className="text-scroll-bone-dim italic text-sm leading-relaxed mb-3">"{t.quote}"</p>
-              <p className="text-scroll-gold/50 text-xs">— {t.name}</p>
-            </Card>
-          ))}
-        </div>
+        {/* Customer reviews go here once real, verified reviews exist. */}
+        <p className="text-scroll-bone-dim/40 text-xs text-center leading-relaxed max-w-md mx-auto">
+          Scroll Alignment is a tool for reflection and spiritual exploration. Readings are interpretive, not predictions,
+          and are not medical, legal or financial advice.
+        </p>
 
       </div>
     </div>

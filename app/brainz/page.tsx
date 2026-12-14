@@ -14,9 +14,9 @@ import { formatPrice } from '@/lib/commerce/catalog'
 export const revalidate = 120
 
 export const metadata: Metadata = {
-  title: { absolute: 'Beyond the Brainz — Earth is a strange place.' },
-  description: 'An extraterrestrial perspective on consciousness, spirituality and the human experience. In partnership with Scroll Alignment.',
-  openGraph: { title: 'Beyond the Brainz', description: 'Earth is a strange place. Let’s figure it out together.' },
+  title: { absolute: 'Beyond the Brainz — Beyond the Human Experience.' },
+  description: 'An outsider’s perspective on consciousness, spirituality and the beautiful absurdity of being human. In partnership with Scroll Alignment.',
+  openGraph: { title: 'Beyond the Brainz — Beyond the Human Experience.', description: 'An outsider’s perspective on consciousness, spirituality and the beautiful absurdity of being human.' },
 }
 
 const RHYTHM = [
@@ -54,14 +54,14 @@ export default async function BrainzPage() {
           <div className="mx-auto w-full max-w-7xl px-5 pb-14 pt-[46svh] md:px-8 md:pb-24 md:pt-40">
             <p className="reveal font-mono text-[11px] uppercase tracking-[0.26em] text-brainz-bone/85">In partnership with Scroll Alignment</p>
             <h1 className="reveal mt-6 max-w-5xl font-brainz text-[2.7rem] leading-[0.95] sm:text-7xl md:text-8xl lg:text-[6.75rem]">
-              Earth is a strange place. <em className="text-brainz-bone/85">Let’s figure it out together.</em>
+              Beyond the <em className="text-brainz-bone/85">Human Experience.</em>
             </h1>
             <p className="reveal mt-8 max-w-lg text-[16px] leading-relaxed text-brainz-bone/85 md:text-lg" style={{ animationDelay: '120ms' }}>
-              An extraterrestrial perspective on consciousness, spirituality and the human experience.
+              An outsider’s perspective on consciousness, spirituality and the beautiful absurdity of being human.
             </p>
             <div className="reveal mt-10 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: '220ms' }}>
               <Link href="#meet" className="btn-brainz">Enter Brainz’s universe</Link>
-              <Link href="/brainz365" className="btn-brainz-ghost">Discover the journal</Link>
+              <Link href="/onboarding?utm_source=brainz&utm_medium=site&utm_campaign=hero" className="btn-brainz-ghost">Discover your Scroll</Link>
             </div>
           </div>
         </section>
@@ -191,7 +191,7 @@ export default async function BrainzPage() {
               <p className="font-mono text-[11px] uppercase tracking-[0.24em] text-brainz-sand">Home base</p>
               <h2 className="mt-6 font-brainz text-5xl leading-none md:text-7xl">Go deeper with Scroll Alignment.</h2>
               <p className="mt-6 max-w-md text-[15px] leading-relaxed text-brainz-sand">
-                Brainz lives inside Scroll Alignment. Start with your birth-code reading, then make it a daily practice with a Daily Scroll written for you, your journal and My Map.
+                Brainz lives inside Scroll Alignment. Start with your birth-code reading, then make it a daily practice with a Daily Alignment written for you, your journal and My Map.
               </p>
             </div>
             <div className="flex flex-col gap-4 md:items-start">

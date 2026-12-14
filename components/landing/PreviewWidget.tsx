@@ -1,4 +1,5 @@
 'use client'
+import { defaultPrice } from '@/lib/commerce/catalog'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 
@@ -184,7 +185,7 @@ export default function PreviewWidget() {
             Build My Full Scroll →
           </button>
           <p className="text-scroll-bone-dim/40 text-xs text-center mt-3">
-            Free snapshot · Unlock full reading for $33
+            Free snapshot · Unlock full reading for {defaultPrice('SA-READING')}
           </p>
 
           {/* Reset */}

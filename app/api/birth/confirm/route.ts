@@ -120,7 +120,7 @@ export async function POST(req: NextRequest) {
   if (body.dryRun === true) return NextResponse.json({ status: 'ok', record, saved: false })
 
   if (!(await getProfile(auth.user.id))) {
-    return NextResponse.json({ error: 'Your profile has not synced yet. Open the Daily Scroll once, then try again.' }, { status: 409 })
+    return NextResponse.json({ error: 'Your profile has not synced yet. Open the Daily Alignment once, then try again.' }, { status: 409 })
   }
   // birthChart is server-owned; the legacy display fields are kept in step.
   await updateServerFields(auth.user.id, {

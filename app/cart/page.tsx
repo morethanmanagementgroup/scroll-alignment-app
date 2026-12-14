@@ -34,7 +34,7 @@ export default function CartPage() {
   async function checkout() {
     setBusy(true); setError('')
     try {
-      const res = await authFetch('/api/store/checkout', { method: 'POST', body: JSON.stringify({ lines, referralCode: getStoredReferralCode() ?? readAttribution()?.ref ?? undefined }) })
+      const res = await authFetch('/api/store/checkout', { method: 'POST', body: JSON.stringify({ lines, referralCode: getStoredReferralCode() ?? readAttribution()?.ref ?? undefined, attribution: readAttribution() ?? undefined }) })
       const d = await res.json()
       if (!res.ok || !d.url) throw new Error(d.error || 'Checkout could not be started.')
       track('checkout_start', { items: lines.length })

@@ -50,7 +50,7 @@ export function buildDailyScrollEmail(user: User, scroll: DailyScroll, appUrl: s
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark">
-  <title>Your Daily Scroll — ${dateFormatted}</title>
+  <title>Your Daily Alignment — ${dateFormatted}</title>
 </head>
 <body style="margin:0;padding:0;background-color:#080810;font-family:Georgia,serif;">
 
@@ -175,6 +175,9 @@ export function buildDailyScrollEmail(user: User, scroll: DailyScroll, appUrl: s
           </p>
           <p style="margin:0 0 12px 0;font-size:11px;color:#B8B0A4;opacity:0.4;">
             ${user.chineseElement} ${user.chineseZodiac}
+          </p>
+          <p style="margin:0 0 10px 0;font-size:10px;line-height:1.5;color:#B8B0A4;opacity:0.45;">
+            For reflection and spiritual exploration only. Not a prediction, and not medical, legal or financial advice.
           </p>
           <p style="margin:0;font-size:10px;color:#B8B0A4;opacity:0.3;">
             <a href="${unsubUrl}" style="color:#B8B0A4;text-decoration:underline;">Manage email preferences</a>${oneClickUnsubUrl ? ` &nbsp;·&nbsp; <a href="${oneClickUnsubUrl}" style="color:#B8B0A4;text-decoration:underline;">Unsubscribe</a>` : ''}

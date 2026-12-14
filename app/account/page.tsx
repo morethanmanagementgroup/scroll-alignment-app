@@ -4,6 +4,7 @@ import Link from 'next/link'
 import SiteHeader from '@/components/site/SiteHeader'
 import SiteFooter from '@/components/site/SiteFooter'
 import { authFetch } from '@/lib/clientAuth'
+import DeleteAccount from '@/components/account/DeleteAccount'
 
 const ENT_LABEL: Record<string, string> = {
   scroll_membership: 'Scroll Alignment membership',
@@ -78,7 +79,7 @@ export default function AccountPage() {
           {state === 'ready' && acct && (
             <>
               <section className="mt-14 grid gap-px bg-scroll-border md:grid-cols-3">
-                <Link href="/dashboard" className="bg-scroll-ink p-6 hover:bg-scroll-charcoal"><p className="font-display text-2xl">Daily Scroll</p><p className="mt-1 text-[13px] text-scroll-bone-dim">Today’s page</p></Link>
+                <Link href="/dashboard" className="bg-scroll-ink p-6 hover:bg-scroll-charcoal"><p className="font-display text-2xl">Daily Alignment</p><p className="mt-1 text-[13px] text-scroll-bone-dim">Today’s page</p></Link>
                 <Link href="/map" className="bg-scroll-ink p-6 hover:bg-scroll-charcoal"><p className="font-display text-2xl">My Map</p><p className="mt-1 text-[13px] text-scroll-bone-dim">Astrocartography</p></Link>
                 <Link href="/journal" className="bg-scroll-ink p-6 hover:bg-scroll-charcoal"><p className="font-display text-2xl">Journal</p><p className="mt-1 text-[13px] text-scroll-bone-dim">Private check-ins</p></Link>
               </section>
@@ -129,6 +130,7 @@ export default function AccountPage() {
                   </ul>
                 )}
               </section>
+              <DeleteAccount />
             </>
           )}
         </div>

@@ -270,7 +270,7 @@ export default function ShareableScrollCard({ scroll, user }: ShareableScrollCar
         try {
           await navigator.share({
             files: [file],
-            title: 'My Daily Scroll',
+            title: 'My Daily Alignment',
             text: `"${scroll.affirmation}" — Scroll Alignment`,
           })
         } catch { /* user cancelled */ }

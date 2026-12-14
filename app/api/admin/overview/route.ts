@@ -54,5 +54,20 @@ export async function GET(req: NextRequest) {
 
   const { count: members } = await db.from('user_profiles').select('id', { count: 'exact', head: true })
 
-  return NextResponse.json({ live: sum(false), test: sum(true), waitlist, sources, accounts: members ?? null, notes })
+  // Campaign attribution: sign-ups and live revenue by first-touch utm_source.
+  const signupSources: Record<string, number> = {}
+  const { data: profs } = await db.from('user_profiles').select('src:profile->attribution->>utm_source').limit(50000)
+  for (const p of (profs ?? []) as { src: string | null }[]) {
+    const s = p.src || '(direct)'
+    signupSources[s] = (signupSources[s] ?? 0) + 1
+  }
+  const revenueSources: Record<string, number> = {}
+  const { data: attributed, error: aErr } = await db.from('orders').select('utm_source, amount_total, amount_refunded, is_test').eq('is_test', false).limit(5000)
+  if (aErr) notes.push('Revenue by source needs the Dec 14 migration.')
+  for (const o of attributed ?? []) {
+    const s = o.utm_source || '(direct)'
+    revenueSources[s] = (revenueSources[s] ?? 0) + (o.amount_total ?? 0) - (o.amount_refunded ?? 0)
+  }
+
+  return NextResponse.json({ live: sum(false), test: sum(true), waitlist, sources, signupSources, revenueSources, accounts: members ?? null, notes })
 }

@@ -6,7 +6,7 @@ import { supabase } from '@/lib/supabase'
 import { storage } from '@/lib/storage'
 
 const NAV_PAID = [
-  { href: '/dashboard', label: 'Daily Scroll', icon: '◈' },
+  { href: '/dashboard', label: 'Daily Alignment', icon: '◈' },
   { href: '/journal',   label: 'Journal',      icon: '✦' },
   { href: '/routine',   label: 'Routine',      icon: '○' },
   { href: '/streak',    label: 'Streak',       icon: '◆' },

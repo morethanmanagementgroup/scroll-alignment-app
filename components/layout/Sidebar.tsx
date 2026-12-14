@@ -1,4 +1,5 @@
 'use client'
+import { defaultPrice } from '@/lib/commerce/catalog'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
@@ -8,7 +9,7 @@ import { storage } from '@/lib/storage'
 const ADMIN_EMAIL = 'morethanmanagementgroup@gmail.com'
 
 const NAV_PAID = [
-  { href: '/dashboard', label: 'Daily Scroll', icon: '◈' },
+  { href: '/dashboard', label: 'Daily Alignment', icon: '◈' },
   { href: '/journal',   label: 'Journal',      icon: '✦' },
   { href: '/routine',   label: 'Routine',      icon: '○' },
   { href: '/streak',    label: 'Streak',       icon: '◆' },
@@ -79,7 +80,7 @@ export default function Sidebar({ isPaid = false }: { isPaid?: boolean }) {
               href="/unlock"
               className="block bg-gold-gradient text-scroll-black text-xs font-semibold px-4 py-2 rounded-lg"
             >
-              Unlock — $33
+              Unlock — {defaultPrice('SA-READING')}
             </Link>
           </div>
         )}

@@ -32,7 +32,7 @@ const DAILY = [
 const FAQ: [string, string][] = [
   ['When is Brainz 365 available?', 'We are preparing Brainz 365 for our planned January 1, 2027 launch. Dates depend on final production, and the waitlist hears first.'],
   ['What is the difference between the digital and printed editions?', 'Both follow the same 365-day curriculum. The digital edition lives in your Scroll Alignment account. The printed edition is a physical journal shipped to you, with pages that can link to guided media by QR code.'],
-  ['Do I need a Scroll Alignment membership to use the journal?', 'No. Brainz 365 is a complete guided experience on its own. Scroll Alignment membership adds a personalized layer: your birth-code reading and a Daily Scroll written for you.'],
+  ['Do I need a Scroll Alignment membership to use the journal?', 'No. Brainz 365 is a complete guided experience on its own. Scroll Alignment membership adds a personalized layer: your birth-code reading and a Daily Alignment written for you.'],
   ['How much is shipping for the printed journal?', 'Shipping costs and delivery regions will be shown at checkout before you pay, and published in our shipping policy before printed sales open.'],
   ['Will there be preorders?', 'If the printed edition is offered before it is ready to ship, it will be clearly labelled as a preorder with an expected ship date. See our preorder policy.'],
   ['Is this therapy or medical advice?', 'No. Brainz 365 is a spiritual and personal development journal for reflection. It is not a substitute for medical, psychological or other professional care.'],
@@ -59,9 +59,9 @@ export default async function Brainz365Page() {
               <p className="eyebrow reveal text-scroll-gold">Beyond the Brainz × Scroll Alignment</p>
               <h1 className="reveal mt-6 font-display text-6xl font-light leading-[0.95] md:text-8xl">Brainz 365</h1>
               <p className="reveal mt-3 font-display text-2xl italic text-scroll-bone-dim md:text-3xl">The Scroll Alignment Journal</p>
-              <p className="reveal mt-10 font-display text-3xl leading-snug md:text-4xl" style={{ animationDelay: '120ms' }}>365 Days of Remembering Who You Are.</p>
+              <p className="reveal mt-10 font-display text-3xl leading-snug md:text-4xl" style={{ animationDelay: '120ms' }}>365 days of becoming.</p>
               <p className="mt-6 max-w-lg text-[15px] leading-relaxed text-scroll-bone-dim">
-                An annual spiritual development journal designed to help you reconnect with your identity, strengthen awareness, cultivate discipline and live intentionally.
+                A daily practice of awareness, gratitude, reflection and intentional living.
               </p>
               <div className="mt-10 flex flex-col gap-3 sm:flex-row">
                 <Link href="#waitlist" className="btn-gold">Join the early-access list</Link>
@@ -85,7 +85,7 @@ export default async function Brainz365Page() {
                 The journal gives everyone the same guided year. Scroll Alignment makes it personal.
               </p>
               <p className="mt-8 max-w-2xl text-[15px] leading-relaxed text-scroll-bone-dim">
-                Brainz 365 is a universal practice: one entry a day, for a year. Pair it with Scroll Alignment and your birth-code reading and Daily Scroll add a layer written for you alone.
+                Brainz 365 is a universal practice: one entry a day, for a year. Pair it with Scroll Alignment and your birth-code reading and Daily Alignment add a layer written for you alone.
               </p>
             </div>
           </div>
@@ -195,8 +195,8 @@ export default async function Brainz365Page() {
         {/* BUNDLES */}
         <section className="px-5 py-24 md:px-8 md:py-32">
           <div className="mx-auto max-w-6xl">
-            <p className="eyebrow text-center text-scroll-gold/80">With membership</p>
-            <h2 className="mt-6 text-center font-display text-4xl font-light md:text-5xl">Journal + Scroll Alignment</h2>
+            <p className="eyebrow text-center text-scroll-gold/80">Both editions</p>
+            <h2 className="mt-6 text-center font-display text-4xl font-light md:text-5xl">Brainz 365 Complete</h2>
             {bundles.length > 0 ? (
               <>
                 {bundles.some(b => b.approval === 'proposed') && (
@@ -204,20 +204,21 @@ export default async function Brainz365Page() {
                     Proposed pricing · pending founder approval · not for sale
                   </p>
                 )}
-                <div className="mt-12 grid gap-px bg-scroll-border md:grid-cols-3">
+                <div className={`mx-auto mt-12 grid gap-px bg-scroll-border ${bundles.length > 1 ? 'md:grid-cols-3' : 'max-w-md'}`}>
                   {bundles.map(b => (
                     <div key={b.sku} className="bg-scroll-ink p-8">
                       <h3 className="font-display text-2xl">{b.name}</h3>
                       <p className="mt-4 font-display text-5xl">{formatPrice(b.priceCents)}</p>
+                      {b.sku === 'B365-COMPLETE' && <p className="mt-1 text-[13px] text-scroll-bone-dim"><s>{formatPrice(digital.priceCents + physical.priceCents)}</s> · save {formatPrice(digital.priceCents + physical.priceCents - b.priceCents)}</p>}
                       <ul className="mt-6 space-y-2 text-[14px] text-scroll-bone-dim">{b.details.map(d => <li key={d}>{d}</li>)}</ul>
-                      <p className="mt-6 text-[12px] text-scroll-bone-dim/80">Membership renews at {formatPrice(member.priceCents)}/year after the first year unless cancelled.</p>
+                      {b.includes?.includes('SA-MEMBER-ANNUAL') && <p className="mt-6 text-[12px] text-scroll-bone-dim/80">Membership renews at {formatPrice(member.priceCents)}/year after the first year unless cancelled.</p>}
                       {canBuy(b) && <div className="mt-6"><AddToCart sku={b.sku} testMode={mode.testMode} /></div>}
                     </div>
                   ))}
                 </div>
               </>
             ) : (
-              <p className="mx-auto mt-8 max-w-lg text-center text-[15px] text-scroll-bone-dim">Journal and membership bundles will be announced before launch. Join the list to hear first.</p>
+              <p className="mx-auto mt-8 max-w-lg text-center text-[15px] text-scroll-bone-dim">The digital and printed bundle opens when the printed edition is ready. Join the list to hear first.</p>
             )}
           </div>
         </section>
@@ -258,7 +259,7 @@ export default async function Brainz365Page() {
             <div className="mt-10 grid gap-px bg-scroll-border md:grid-cols-3">
               {[
                 ['Birth-code reading', 'Your full 18-section reading.', '/onboarding'],
-                ['Daily Scroll membership', 'A page written for you, every morning.', '/#membership'],
+                ['Daily Alignment membership', 'A page written for you, every morning.', '/#membership'],
                 ['My Map', 'Astrocartography for members.', '/#my-map'],
               ].map(([t, d, h]) => (
                 <Link key={t} href={h} className="group bg-scroll-ink p-8 hover:bg-scroll-charcoal">

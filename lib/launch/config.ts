@@ -33,7 +33,9 @@ export const IS_PREVIEW = isPreviewDeploy
 
 export const SOCIAL_LINKS: { label: string; href: string }[] = [
   // Add official accounts here once they exist. Empty entries are not rendered.
-  { label: 'Instagram', href: process.env.NEXT_PUBLIC_BRAINZ_INSTAGRAM || '' },
+  // @beyondthebrainz is confirmed; override with NEXT_PUBLIC_BRAINZ_INSTAGRAM if it changes.
+  { label: 'Instagram', href: process.env.NEXT_PUBLIC_BRAINZ_INSTAGRAM || 'https://www.instagram.com/beyondthebrainz/' },
   { label: 'TikTok', href: process.env.NEXT_PUBLIC_BRAINZ_TIKTOK || '' },
+  { label: 'Threads', href: process.env.NEXT_PUBLIC_BRAINZ_THREADS || '' },
   { label: 'YouTube', href: process.env.NEXT_PUBLIC_BRAINZ_YOUTUBE || '' },
 ].filter(s => s.href)

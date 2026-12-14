@@ -86,7 +86,7 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
   let orderId = existing?.id as string | undefined
   const isNewOrder = !orderId
   if (!orderId) {
-    const { data: order, error } = await db.from('orders').insert({
+    const row: Record<string, unknown> = {
       stripe_session_id: session.id,
       stripe_payment_intent: paymentIntent,
       stripe_subscription_id: subscriptionId,
@@ -102,9 +102,19 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       shipping: (session as any).shipping_details ?? null,
       fulfillment_status: needsShipping ? (isPreorder ? 'preorder' : 'unfulfilled') : 'not_required',
+      utm_source: session.metadata?.utm_source || null,
+      utm_medium: session.metadata?.utm_medium || null,
+      utm_campaign: session.metadata?.utm_campaign || null,
+      utm_content: session.metadata?.utm_content || null,
       is_test: !livemode,
-    }).select('id').single()
-    if (error) throw new Error(`order insert: ${error.message}`)
+    }
+    let { data: order, error } = await db.from('orders').insert(row).select('id').single()
+    if (error && /utm_/.test(error.message)) {
+      // Before the Dec 14 migration the utm columns don't exist: record the order without them.
+      for (const k of ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']) delete row[k]
+      ;({ data: order, error } = await db.from('orders').insert(row).select('id').single())
+    }
+    if (error || !order) throw new Error(`order insert: ${error?.message ?? 'no row returned'}`)
     orderId = order.id
 
     const items = products.map(({ line, product }) => ({

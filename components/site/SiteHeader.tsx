@@ -7,10 +7,12 @@ import { supabase } from '@/lib/supabase'
 
 type Variant = 'scroll' | 'brainz'
 
+// Public navigation (approved Dec 14): Discover Your Scroll · Beyond the Brainz ·
+// Brainz 365 · Shop · Account. Member features (Daily Alignment, My Map, Journal)
+// live in the signed-in dashboard; "Account" is rendered separately below.
 const SCROLL_LINKS = [
-  { href: '/#birth-code', label: 'Birth Code' },
-  { href: '/#daily-scroll', label: 'Daily Scroll' },
-  { href: '/#my-map', label: 'My Map' },
+  { href: '/onboarding', label: 'Discover Your Scroll' },
+  { href: '/brainz', label: 'Beyond the Brainz' },
   { href: '/brainz365', label: 'Brainz 365' },
   { href: '/shop', label: 'Shop' },
 ]
@@ -18,9 +20,9 @@ const SCROLL_LINKS = [
 const BRAINZ_LINKS = [
   { href: '/brainz#meet', label: 'Meet Brainz' },
   { href: '/brainz#transmissions', label: 'Transmissions' },
-  { href: '/brainz#earth-diaries', label: 'Earth Diaries' },
   { href: '/brainz365', label: 'Brainz 365' },
-  { href: '/shop/brainz', label: 'Shop' },
+  { href: '/onboarding?utm_source=brainz&utm_medium=site&utm_campaign=nav', label: 'Discover Your Scroll' },
+  { href: '/shop', label: 'Shop' },
 ]
 
 export default function SiteHeader({ variant = 'scroll' }: { variant?: Variant }) {

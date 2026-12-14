@@ -8,6 +8,8 @@
 // prices a checkout from this catalog, never from the browser.
 // ============================================================
 
+import { planPrice } from './pricing'
+
 export type Brand = 'scroll' | 'brainz' | 'collab'
 export type ProductKind = 'service' | 'membership' | 'digital' | 'physical' | 'bundle' | 'merch'
 export type Billing = 'one_time' | 'annual'
@@ -73,12 +75,12 @@ export const DEFAULT_PRODUCTS: Product[] = [
   {
     sku: 'SA-READING',
     slug: 'birth-code-reading',
-    name: 'Personalized Birth-Code Reading',
+    name: 'Complete Personalized Scroll Alignment',
     brand: 'scroll',
     collections: ['scroll', 'digital'],
     kind: 'service',
     billing: 'one_time',
-    priceCents: 333,
+    priceCents: planPrice('SA-READING'),
     status: 'live',
     approval: 'approved',
     summary: 'Your full 18-section reading, built from your birth code and current season.',
@@ -100,13 +102,13 @@ export const DEFAULT_PRODUCTS: Product[] = [
     collections: ['scroll', 'digital'],
     kind: 'membership',
     billing: 'annual',
-    priceCents: 3300,
+    priceCents: planPrice('SA-MEMBER-ANNUAL'),
     status: 'live',
     approval: 'approved',
-    summary: 'A year of your Daily Scroll, journal, My Map and the full reading. Renews yearly; cancel any time.',
+    summary: 'A year of your Daily Alignment, journal, My Map and member features. Renews yearly; cancel any time.',
     details: [
       'Includes your full birth-code reading',
-      'Personalized Daily Scroll, journal check-ins, routines and streaks',
+      'Personalized Daily Alignment, journal check-ins, routines and streaks',
       'My Map astrocartography',
       'Renews at the same price each year until you cancel',
     ],
@@ -123,11 +125,11 @@ export const DEFAULT_PRODUCTS: Product[] = [
     collections: ['collab', 'journals', 'digital'],
     kind: 'digital',
     billing: 'one_time',
-    priceCents: 3333,
+    priceCents: planPrice('B365-DIGITAL'),
     status: 'waitlist',
     stripePriceEnv: 'STRIPE_PRICE_B365_DIGITAL',
     approval: 'approved',
-    summary: 'The Scroll Alignment Journal in your account, with links to the meditations and media that accompany it.',
+    summary: '365 days of becoming. The digital Brainz 365 journal in your Scroll Alignment account, with links to the guided media that accompany it.',
     details: ['365 daily entries in four phases', 'Available in your Scroll Alignment account', 'Linked guided media as it is released'],
     entitlements: ['brainz365_digital'],
     requiresShipping: false,
@@ -142,16 +144,37 @@ export const DEFAULT_PRODUCTS: Product[] = [
     collections: ['collab', 'journals'],
     kind: 'physical',
     billing: 'one_time',
-    priceCents: 5555,
+    priceCents: planPrice('B365-PHYSICAL'),
     // Final artwork and fulfilment are still pending: shown as "Coming soon", never purchasable.
     status: 'coming_soon',
     stripePriceEnv: 'STRIPE_PRICE_B365_PHYSICAL',
     approval: 'approved',
-    summary: 'The printed edition of the Scroll Alignment Journal. Shipping is calculated at checkout.',
+    summary: '365 days of becoming, in print. Shipping is calculated at checkout.',
     details: ['365 daily entries in four phases', 'Printed pages link to guided media by QR code', 'Shipping and taxes calculated at checkout'],
     entitlements: ['brainz365_physical'],
     requiresShipping: true,
     revenueCategory: 'collab:journal-physical',
+    imageSlot: 'brainz365.cover',
+  },
+  // ── Brainz 365 Complete: PROPOSED (Dec 14). Waitlist only until the founder
+  //    approves it and printed-journal fulfillment is confirmed. ──
+  {
+    sku: 'B365-COMPLETE',
+    slug: 'brainz-365-complete',
+    name: 'Brainz 365 Complete',
+    brand: 'collab',
+    collections: ['collab', 'journals'],
+    kind: 'bundle',
+    billing: 'one_time',
+    priceCents: planPrice('B365-COMPLETE'),
+    status: 'waitlist',
+    approval: 'proposed',
+    summary: 'The digital and printed Brainz 365 journals together. Save $11.11.',
+    details: ['Brainz 365 digital journal, in your account', 'Brainz 365 printed journal, shipped', 'Shipping and taxes calculated at checkout'],
+    includes: ['B365-DIGITAL', 'B365-PHYSICAL'],
+    entitlements: ['brainz365_digital', 'brainz365_physical'],
+    requiresShipping: true,
+    revenueCategory: 'collab:bundle',
     imageSlot: 'brainz365.cover',
   },
   // ── Bundles: PROPOSED. Not sellable until approved in admin. ──
@@ -163,8 +186,9 @@ export const DEFAULT_PRODUCTS: Product[] = [
     collections: ['collab', 'journals'],
     kind: 'bundle',
     billing: 'annual',
-    priceCents: 5555,
-    status: 'waitlist',
+    priceCents: planPrice('BUNDLE-DIGITAL'),
+    // Kept for internal reference only: hidden from every storefront until the founder approves it.
+    status: 'hidden',
     approval: 'proposed',
     summary: 'Brainz 365 digital journal and one year of Scroll Alignment membership.',
     details: ['Brainz 365 digital journal', 'One year of Scroll Alignment membership (includes the full reading)'],
@@ -181,8 +205,9 @@ export const DEFAULT_PRODUCTS: Product[] = [
     collections: ['collab', 'journals'],
     kind: 'bundle',
     billing: 'annual',
-    priceCents: 7777,
-    status: 'waitlist',
+    priceCents: planPrice('BUNDLE-PHYSICAL'),
+    // Kept for internal reference only: hidden from every storefront until the founder approves it.
+    status: 'hidden',
     approval: 'proposed',
     summary: 'Brainz 365 printed journal and one year of Scroll Alignment membership.',
     details: ['Brainz 365 printed journal', 'One year of Scroll Alignment membership (includes the full reading)'],
@@ -199,8 +224,9 @@ export const DEFAULT_PRODUCTS: Product[] = [
     collections: ['collab', 'journals'],
     kind: 'bundle',
     billing: 'annual',
-    priceCents: 9999,
-    status: 'waitlist',
+    priceCents: planPrice('BUNDLE-COMPLETE'),
+    // Kept for internal reference only: hidden from every storefront until the founder approves it.
+    status: 'hidden',
     approval: 'proposed',
     summary: 'Both editions of Brainz 365, a year of membership, and additional meditations as they are released.',
     details: [
@@ -241,4 +267,11 @@ export function isPurchasable(p: Product, opts: { testMode: boolean }): boolean 
 
 export function productsIn(products: Product[], collection: string): Product[] {
   return products.filter(p => p.collections.includes(collection))
+}
+
+/** Display price from the code catalog (no admin overrides). For light UI hints only;
+ *  pages that lead straight to checkout use usePrices() so they show the charged price. */
+export function defaultPrice(sku: string): string {
+  const p = DEFAULT_PRODUCTS.find(x => x.sku === sku)
+  return p ? formatPrice(p.priceCents) : ''
 }

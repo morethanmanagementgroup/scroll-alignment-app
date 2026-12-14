@@ -313,6 +313,12 @@ function ReportPage() {
               <p className="text-scroll-gold/20 text-xs mt-2">— Scroll Alignment</p>
             </div>
 
+            <p className="text-scroll-bone-dim/40 text-xs text-center leading-relaxed max-w-xl mx-auto">
+              This reading uses numerology, astrology and other spiritual frameworks as tools for reflection. It is interpretive,
+              not a scientific prediction, and is not medical, psychological, legal or financial advice. Trust your own judgment
+              on important decisions. <a href="/legal/disclaimer" className="underline underline-offset-2">Wellness disclaimer</a>
+            </p>
+
           </div>
         </main>
       </div>

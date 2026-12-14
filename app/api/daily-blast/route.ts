@@ -27,7 +27,7 @@ async function sendScrollEmail(
   const apiKey = process.env.RESEND_API_KEY
   if (!apiKey) return false
 
-  const subject = `✦ Your Daily Scroll — ${new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}`
+  const subject = `✦ Your Daily Alignment — ${new Date(date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' })}`
 
   try {
     const res = await fetch('https://api.resend.com/emails', {

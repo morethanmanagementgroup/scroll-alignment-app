@@ -1,4 +1,5 @@
 'use client'
+import { usePrices } from '@/lib/commerce/usePrices'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
@@ -15,6 +16,8 @@ export default function SnapshotPage() {
   const [user, setUser] = useState<User | null>(null)
   const [snapshot, setSnapshot] = useState<ScrollSnapshot | null>(null)
   const [loading, setLoading] = useState(true)
+  const { price, cents } = usePrices()
+  const startAt = price(cents('SA-READING') <= cents('SA-MEMBER-ANNUAL') ? 'SA-READING' : 'SA-MEMBER-ANNUAL')
 
   useEffect(() => {
     const u = storage.getUser()
@@ -118,11 +121,11 @@ export default function SnapshotPage() {
             <p className="text-scroll-bone-dim text-sm mb-1">
               18 sections built from your birth code and current season.
             </p>
-            <p className="text-scroll-gold/60 text-xs mb-6">Starting at <span className="text-scroll-gold font-semibold">$3.33</span></p>
+            <p className="text-scroll-gold/60 text-xs mb-6">Starting at <span className="text-scroll-gold font-semibold">{startAt}</span></p>
             <Link href="/unlock">
               <Button variant="gold" size="lg">See Plans</Button>
             </Link>
-            <p className="text-scroll-bone-dim/40 text-xs mt-3">Apple Pay · Card · $3.33 or $33/yr</p>
+            <p className="text-scroll-bone-dim/40 text-xs mt-3">Apple Pay · Card · {price('SA-READING')} or {price('SA-MEMBER-ANNUAL')}/yr</p>
           </div>
 
           {/* Blurred preview */}
@@ -131,7 +134,7 @@ export default function SnapshotPage() {
               'Full Birth Code Breakdown', 'Business Pattern Analysis',
               'Relationship Pattern', 'Shadow Pattern Deep Dive',
               'Money & Abundance Pattern', 'Body & Discipline Pattern',
-              '30-Day Alignment Plan', 'Daily Scroll Access',
+              '30-Day Alignment Plan', 'Daily Alignment Access',
             ].map(item => (
               <div key={item} className="flex items-center gap-3 py-2 border-b border-scroll-border">
                 <span className="text-scroll-gold">◆</span>

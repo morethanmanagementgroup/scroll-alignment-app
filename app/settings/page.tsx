@@ -294,7 +294,7 @@ function SettingsPage() {
               </Button>
 
               <p className="text-scroll-bone-dim/40 text-xs text-center">
-                Updating your focus will influence your next Daily Scroll generation.
+                Updating your focus will influence your next Daily Alignment generation.
               </p>
             </div>
           )}
@@ -304,9 +304,9 @@ function SettingsPage() {
               <Card>
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <p className="text-scroll-bone text-sm font-medium mb-1">Daily Scroll Email</p>
+                    <p className="text-scroll-bone text-sm font-medium mb-1">Daily Alignment Email</p>
                     <p className="text-scroll-bone-dim/60 text-xs leading-relaxed">
-                      Receive your personalized Daily Scroll in your inbox every morning at 7am Eastern. Includes your energy forecast, assignments, power move, and journal prompt.
+                      Receive your personalized Daily Alignment in your inbox every morning at 7am Eastern. Includes your energy forecast, assignments, power move, and journal prompt.
                     </p>
                   </div>
                   {/* Toggle switch */}

@@ -69,7 +69,7 @@ export default function Header({ isPaid = false, withSidebar = false }: HeaderPr
         <nav className="hidden md:flex items-center gap-6 text-sm">
           {isPaid ? (
             <>
-              <NavLink href="/dashboard" label="Daily Scroll" current={pathname} />
+              <NavLink href="/dashboard" label="Daily Alignment" current={pathname} />
               <NavLink href="/journal" label="Journal" current={pathname} />
               <NavLink href="/routine" label="Routine" current={pathname} />
               <NavLink href="/streak" label="Streak" current={pathname} />

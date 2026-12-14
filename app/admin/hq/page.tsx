@@ -69,7 +69,7 @@ function useAdminGet<T>(url: string, onDenied: () => void) {
 // ── Overview ──────────────────────────────────────────────────
 interface Summary { orders: number; gross: number; refunded: number; tax: number; shipping: number; toFulfil: number; byCategory: Record<string, number>; byBrand: Record<string, number> }
 function Overview({ onDenied }: { onDenied: () => void }) {
-  const { data, error } = useAdminGet<{ live: Summary; test: Summary; waitlist: Record<string, { total: number; last7: number; marketing: number }>; sources: Record<string, number>; accounts: number | null; notes: string[] }>('/api/admin/overview', onDenied)
+  const { data, error } = useAdminGet<{ live: Summary; test: Summary; waitlist: Record<string, { total: number; last7: number; marketing: number }>; sources: Record<string, number>; signupSources?: Record<string, number>; revenueSources?: Record<string, number>; accounts: number | null; notes: string[] }>('/api/admin/overview', onDenied)
   if (error) return <p className="text-red-300">{error}</p>
   if (!data) return <p className="text-scroll-bone-dim">Loading…</p>
   const S = ({ s, title }: { s: Summary; title: string }) => (
@@ -102,6 +102,10 @@ function Overview({ onDenied }: { onDenied: () => void }) {
         </div>
         <p className={`${label} mt-8`}>Traffic sources (waitlist, first touch)</p>
         <div className="text-[13px]">{Object.entries(data.sources).map(([k, v]) => <p key={k} className="flex justify-between border-b border-scroll-border/60 py-1"><span>{k}</span><span>{v}</span></p>)}</div>
+        <p className={`${label} mt-8`}>Sign-ups by source (first touch)</p>
+        <div className="text-[13px]">{Object.entries(data.signupSources ?? {}).map(([k, v]) => <p key={k} className="flex justify-between border-b border-scroll-border/60 py-1"><span>{k}</span><span>{v}</span></p>)}</div>
+        <p className={`${label} mt-8`}>Live revenue by source, net of refunds</p>
+        <div className="text-[13px]">{Object.entries(data.revenueSources ?? {}).map(([k, v]) => <p key={k} className="flex justify-between border-b border-scroll-border/60 py-1"><span>{k}</span><span>${(v / 100).toFixed(2)}</span></p>)}</div>
         {data.accounts !== null && <p className="mt-6 text-[13px] text-scroll-bone-dim">Scroll Alignment accounts: {data.accounts}</p>}
       </section>
     </div>

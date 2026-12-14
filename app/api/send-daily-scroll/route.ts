@@ -81,8 +81,8 @@ export async function POST(req: NextRequest) {
       weekday: 'long', month: 'long', day: 'numeric'
     })
     const subject = testMode
-      ? `[TEST] ✦ Your Daily Scroll — ${dateLabel}`
-      : `✦ Your Daily Scroll — ${dateLabel}`
+      ? `[TEST] ✦ Your Daily Alignment — ${dateLabel}`
+      : `✦ Your Daily Alignment — ${dateLabel}`
 
     // Send via Resend
     const res = await fetch('https://api.resend.com/emails', {

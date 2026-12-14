@@ -80,7 +80,7 @@ function DashboardPage() {
           {/* Date & Score */}
           <div className="flex items-start justify-between gap-4 mb-8 animate-fade-in">
             <div>
-              <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-1">Daily Scroll</p>
+              <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-1">Daily Alignment</p>
               <h1 className="font-serif text-2xl sm:text-3xl">{formatDate(today)}</h1>
               <p className="text-scroll-bone-dim text-sm mt-1">{scroll.theme}</p>
               {scroll.generationMode === 'admin-curated' && (
@@ -265,7 +265,7 @@ function LoadingDashboard() {
   return (
     <div className="bg-scroll-black min-h-screen flex items-center justify-center">
       <div className="text-center animate-pulse">
-        <p className="font-serif text-scroll-gold text-xl">Preparing your daily scroll.</p>
+        <p className="font-serif text-scroll-gold text-xl">Preparing your Daily Alignment.</p>
         <p className="text-scroll-bone-dim text-sm mt-2">A moment of stillness.</p>
       </div>
     </div>

@@ -25,7 +25,14 @@ function buildPrompt(user: User, personalYear: number): string {
 - Spiritually intelligent but not religious or preachy
 - Honest about shadow patterns without being fear-based
 - Written as if this person's entire birth code has been read deeply and you are delivering something true
-- Premium quality — this is a $33 personal reading. Every sentence must earn its place.
+- Premium quality — this is a paid, in-depth personal reading. Every sentence must earn its place.
+
+Content standards (always follow):
+- Present numerology, astrology and energetic ideas as frameworks for reflection, never as scientifically established fact or prediction.
+- No guaranteed outcomes ("you will", "this will happen"). Use invitational language ("you may notice", "consider", "this pattern often shows up as").
+- No medical, mental-health, legal or financial claims or instructions. For health, money or legal matters, encourage the person to use their own judgment and qualified professionals.
+- Never encourage dependence on Scroll Alignment for major life decisions. Return authority to the person.
+- Respect every belief system; do not dismiss religion, science or other traditions.
 
 The person's birth profile:
 - Name: ${user.firstName}
