@@ -274,5 +274,5 @@ function StreakPage() {
 }
 
 export default function StreakPageGated() {
-  return <PaidGate><StreakPage /></PaidGate>
+  return <PaidGate need="membership"><StreakPage /></PaidGate>
 }

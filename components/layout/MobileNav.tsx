@@ -17,6 +17,14 @@ const NAV_PAID = [
   { href: '/settings',  label: 'Settings',     icon: '⌘' },
 ]
 
+// Reading-only customers (one-time Complete Scroll Alignment, no membership).
+const NAV_READING = [
+  { href: '/report',   label: 'My Scroll Alignment', icon: '▣' },
+  { href: '/snapshot', label: 'My Snapshot',         icon: '◆' },
+  { href: '/unlock?need=membership', label: 'Become a Member', icon: '✦' },
+  { href: '/account',  label: 'Account',             icon: '◎' },
+]
+
 const NAV_FREE = [
   { href: '/snapshot', label: 'My Snapshot',      icon: '◆' },
   { href: '/unlock',   label: 'Unlock Full Scroll', icon: '✦' },
@@ -35,7 +43,9 @@ export default function MobileNav({ isPaid = false }: MobileNavProps) {
   const [isAdmin, setIsAdmin] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
-  const nav = isPaid ? NAV_PAID : NAV_FREE
+  const [plan, setPlan] = useState<string | null>(null)
+  useEffect(() => { setPlan(storage.getUser()?.plan ?? null) }, [])
+  const nav = isPaid ? (plan === 'reading' ? NAV_READING : NAV_PAID) : NAV_FREE
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {

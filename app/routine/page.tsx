@@ -147,5 +147,5 @@ function RoutinePage() {
 }
 
 export default function RoutinePageGated() {
-  return <PaidGate><RoutinePage /></PaidGate>
+  return <PaidGate need="membership"><RoutinePage /></PaidGate>
 }

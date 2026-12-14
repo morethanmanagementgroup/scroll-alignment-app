@@ -110,7 +110,7 @@ function getPersonalYear(birthDate: string, currentYear: number): number {
 
 // ── Route handler ─────────────────────────────────────────────
 export async function POST(req: NextRequest) {
-  const auth = await requirePaidUser(req)
+  const auth = await requirePaidUser(req, 'reading')
   if (!auth.ok) return auth.response
 
   if (!ANTHROPIC_API_KEY) {

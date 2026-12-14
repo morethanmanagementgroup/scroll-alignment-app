@@ -7,7 +7,8 @@ import { usePathname, useRouter } from 'next/navigation'
 import { fetchEntitlement } from '@/lib/clientAuth'
 import { storage } from '@/lib/storage'
 
-export default function PaidGate({ children }: { children: ReactNode }) {
+/** need: 'reading' (full report), 'membership' (member tools) or 'any' paid product. */
+export default function PaidGate({ children, need = 'any' }: { children: ReactNode; need?: 'any' | 'reading' | 'membership' }) {
   const router = useRouter()
   const pathname = usePathname()
   const [ok, setOk] = useState(false)
@@ -23,18 +24,20 @@ export default function PaidGate({ children }: { children: ReactNode }) {
         return
       }
       const local = storage.getUser()
-      if (!ent.isPaid) {
-        // Correct a stale or edited local flag so the rest of the app agrees with the server.
-        if (local?.isPaid) storage.saveUser({ ...local, isPaid: false, plan: 'free' })
-        router.replace(local ? '/unlock' : '/onboarding')
+      // Keep the local copy in line with the server so the rest of the app agrees.
+      if (local && (local.isPaid !== ent.isPaid || local.plan !== ent.plan)) {
+        storage.saveUser({ ...local, isPaid: ent.isPaid, plan: ent.plan })
+      }
+      const allowed = need === 'reading' ? ent.hasReading : need === 'membership' ? ent.hasMembership : ent.isPaid
+      if (!allowed) {
+        router.replace(local ? `/unlock${need === 'any' ? '' : `?need=${need}`}` : '/onboarding')
         return
       }
       if (!local) { router.replace('/onboarding'); return }
-      if (!local.isPaid || local.plan !== ent.plan) storage.saveUser({ ...local, isPaid: true, plan: ent.plan })
       setOk(true)
     })()
     return () => { cancelled = true }
-  }, [router, pathname])
+  }, [router, pathname, need])
 
   if (!ok) {
     return (

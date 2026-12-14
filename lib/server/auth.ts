@@ -34,10 +34,27 @@ export function getAdminClient(): SupabaseClient {
 
 export interface AuthUser { id: string; email: string }
 
+/**
+ * Two separate products (Dec 14, 2026):
+ *   hasReading    — the one-time Complete Scroll Alignment (18-section report)
+ *   hasMembership — the annual membership (Daily Alignment, journal, routines,
+ *                   streak, calendar, library, My Map, daily email)
+ * The membership does NOT include the full reading. isPaid = either one.
+ */
 export interface Entitlement {
   isPaid: boolean
+  hasReading: boolean
+  hasMembership: boolean
   plan: 'free' | 'reading' | 'annual'
   isAdmin: boolean
+}
+
+export type Need = 'any' | 'reading' | 'membership'
+
+export function meets(e: Entitlement, need: Need): boolean {
+  if (need === 'reading') return e.hasReading
+  if (need === 'membership') return e.hasMembership
+  return e.isPaid
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -68,10 +85,40 @@ export async function getProfile(userId: string): Promise<ProfileJson | null> {
   return (data.profile ?? null) as ProfileJson | null
 }
 
-export function entitlementOf(profile: ProfileJson | null, email: string): Entitlement {
+/**
+ * Decide access from the server-owned profile flags plus active rows in the
+ * entitlements table (written by the Stripe webhook). Pass `rows` whenever you
+ * have them: the profile alone only knows one plan at a time.
+ */
+export function entitlementOf(
+  profile: ProfileJson | null,
+  email: string,
+  rows: { entitlement: string; status: string }[] = [],
+): Entitlement {
   const isAdmin = email === ADMIN_EMAIL
-  const plan = profile?.plan === 'annual' || profile?.plan === 'reading' ? profile.plan : 'free'
-  return { isPaid: isAdmin || profile?.isPaid === true, plan, isAdmin }
+  const active = new Set(rows.filter(r => r.status === 'active' || r.status === 'past_due').map(r => r.entitlement))
+  const paid = profile?.isPaid === true
+  const hasMembership = isAdmin || active.has('scroll_membership') || (paid && profile?.plan === 'annual')
+  const hasReading = isAdmin || active.has('scroll_reading') || (paid && profile?.plan === 'reading')
+  const plan = hasMembership ? 'annual' : hasReading ? 'reading' : 'free'
+  return { isPaid: hasMembership || hasReading, hasReading, hasMembership, plan, isAdmin }
+}
+
+/** Active Scroll entitlement rows for a user (empty if the table doesn't exist yet). */
+export async function getEntitlementRows(userId: string): Promise<{ entitlement: string; status: string }[]> {
+  try {
+    const { data, error } = await getAdminClient()
+      .from('entitlements').select('entitlement, status').eq('user_id', userId)
+      .in('entitlement', ['scroll_reading', 'scroll_membership'])
+    return error || !data ? [] : data
+  } catch {
+    return []
+  }
+}
+
+export async function getEntitlement(user: AuthUser): Promise<{ profile: ProfileJson | null; entitlement: Entitlement }> {
+  const [profile, rows] = await Promise.all([getProfile(user.id), getEntitlementRows(user.id)])
+  return { profile, entitlement: entitlementOf(profile, user.email, rows) }
 }
 
 type Fail = { ok: false; response: NextResponse }
@@ -84,15 +131,15 @@ export async function requireUser(req: NextRequest): Promise<{ ok: true; user: A
   return { ok: true, user }
 }
 
-export async function requirePaidUser(req: NextRequest): Promise<
+export async function requirePaidUser(req: NextRequest, need: Need = 'any'): Promise<
   { ok: true; user: AuthUser; profile: ProfileJson | null; entitlement: Entitlement } | Fail
 > {
   const auth = await requireUser(req)
   if (!auth.ok) return auth
-  const profile = await getProfile(auth.user.id)
-  const entitlement = entitlementOf(profile, auth.user.email)
-  if (!entitlement.isPaid) {
-    return { ok: false, response: NextResponse.json({ error: 'Membership required' }, { status: 403 }) }
+  const { profile, entitlement } = await getEntitlement(auth.user)
+  if (!meets(entitlement, need)) {
+    const error = need === 'reading' ? 'The Complete Scroll Alignment reading is required' : 'Membership required'
+    return { ok: false, response: NextResponse.json({ error, need }, { status: 403 }) }
   }
   return { ok: true, user: auth.user, profile, entitlement }
 }

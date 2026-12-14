@@ -24,7 +24,7 @@ const MAX_SENDS_PER_DAY = 5
 
 export async function POST(req: NextRequest) {
   try {
-    const auth = await requirePaidUser(req)
+    const auth = await requirePaidUser(req, 'membership')
     if (!auth.ok) return auth.response
 
     const body = await req.json().catch(() => ({}))

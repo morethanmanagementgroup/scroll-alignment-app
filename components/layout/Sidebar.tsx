@@ -21,6 +21,14 @@ const NAV_PAID = [
   { href: '/account',   label: 'Account',      icon: '◎' },
 ]
 
+// Reading-only customers (one-time Complete Scroll Alignment, no membership).
+const NAV_READING = [
+  { href: '/report',   label: 'My Scroll Alignment', icon: '▣' },
+  { href: '/snapshot', label: 'My Snapshot',         icon: '◆' },
+  { href: '/unlock?need=membership', label: 'Become a Member', icon: '✦' },
+  { href: '/account',  label: 'Account',             icon: '◎' },
+]
+
 const NAV_FREE = [
   { href: '/snapshot', label: 'My Snapshot', icon: '◆' },
   { href: '/unlock',   label: 'Full Scroll',  icon: '🔒' },
@@ -31,7 +39,9 @@ const NAV_FREE = [
 export default function Sidebar({ isPaid = false }: { isPaid?: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
-  const nav = isPaid ? NAV_PAID : NAV_FREE
+  const [plan, setPlan] = useState<string | null>(null)
+  useEffect(() => { setPlan(storage.getUser()?.plan ?? null) }, [])
+  const nav = isPaid ? (plan === 'reading' ? NAV_READING : NAV_PAID) : NAV_FREE
   const [isAdmin, setIsAdmin] = useState(false)
 
   useEffect(() => {

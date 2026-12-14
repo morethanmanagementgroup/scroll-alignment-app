@@ -1,6 +1,6 @@
 // GET /api/me/account — the signed-in customer's entitlements and orders.
 import { NextRequest, NextResponse } from 'next/server'
-import { entitlementOf, getAdminClient, getProfile, requireUser } from '@/lib/server/auth'
+import { getAdminClient, getEntitlement, getProfile, requireUser } from '@/lib/server/auth'
 
 export const dynamic = 'force-dynamic'
 
@@ -19,7 +19,7 @@ export async function GET(req: NextRequest) {
   return NextResponse.json({
     email: user.email,
     firstName: profile?.firstName ?? null,
-    membership: entitlementOf(profile, user.email),
+    membership: (await getEntitlement(user)).entitlement,
     entitlements: ents.data ?? [],
     orders: orders.data ?? [],
   })

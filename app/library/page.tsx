@@ -124,5 +124,5 @@ function LibraryPage() {
 }
 
 export default function LibraryPageGated() {
-  return <PaidGate><LibraryPage /></PaidGate>
+  return <PaidGate need="membership"><LibraryPage /></PaidGate>
 }

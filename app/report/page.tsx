@@ -336,5 +336,5 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function ReportPageGated() {
-  return <PaidGate><ReportPage /></PaidGate>
+  return <PaidGate need="reading"><ReportPage /></PaidGate>
 }

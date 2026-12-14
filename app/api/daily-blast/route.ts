@@ -112,7 +112,8 @@ export async function GET(req: NextRequest) {
         const user: User = profile as User
 
         // Only send to paid users who opted in
-        if (!user.isPaid || !user.dailyEmail) { skipped++; continue }
+        // Daily Alignment email is a membership feature.
+        if (!user.isPaid || user.plan !== 'annual' || !user.dailyEmail) { skipped++; continue }
 
         // Use the email from the profile (fallback to row email)
         const toEmail = user.email || row.email

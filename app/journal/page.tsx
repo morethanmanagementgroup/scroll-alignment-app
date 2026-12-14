@@ -348,5 +348,5 @@ function JournalPage() {
 }
 
 export default function JournalPageGated() {
-  return <PaidGate><JournalPage /></PaidGate>
+  return <PaidGate need="membership"><JournalPage /></PaidGate>
 }

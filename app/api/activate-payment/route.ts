@@ -19,6 +19,11 @@ export const dynamic = 'force-dynamic'
 // account, so a buyer who used a different email at checkout is
 // still activated. A Stripe session can only activate one account.
 
+// A member who also buys the reading stays a member (the reading is tracked in entitlements).
+function keepPlan(current: unknown, bought: string): string {
+  return current === 'annual' && bought === 'reading' ? 'annual' : bought
+}
+
 export async function POST(req: NextRequest) {
   try {
     const { sessionId } = await req.json()
@@ -67,7 +72,7 @@ export async function POST(req: NextRequest) {
 
       if (row) {
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const profile = { ...(row.profile as any), isPaid: true, plan, stripeSessionId: sessionId }
+        const profile = { ...(row.profile as any), isPaid: true, plan: keepPlan((row.profile as any)?.plan, plan), stripeSessionId: sessionId }
         await supabase
           .from('user_profiles')
           .update({ profile, updated_at: new Date().toISOString() })
@@ -86,7 +91,7 @@ export async function POST(req: NextRequest) {
       if (rows && rows.length > 0) {
         const row = rows[0]
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const profile = { ...(row.profile as any), isPaid: true, plan, stripeSessionId: sessionId }
+        const profile = { ...(row.profile as any), isPaid: true, plan: keepPlan((row.profile as any)?.plan, plan), stripeSessionId: sessionId }
         await supabase
           .from('user_profiles')
           .update({ profile, updated_at: new Date().toISOString() })

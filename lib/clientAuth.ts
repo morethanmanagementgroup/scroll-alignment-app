@@ -25,6 +25,10 @@ export async function authFetch(input: string, init: RequestInit = {}): Promise<
 export interface ServerEntitlement {
   authenticated: boolean
   isPaid: boolean
+  /** One-time Complete Scroll Alignment reading. */
+  hasReading: boolean
+  /** Annual membership (Daily Alignment and member tools). Does not include the reading. */
+  hasMembership: boolean
   plan: 'free' | 'reading' | 'annual'
   isAdmin: boolean
 }
@@ -32,6 +36,6 @@ export interface ServerEntitlement {
 /** Ask the server whether the signed-in user is a paid member. */
 export async function fetchEntitlement(): Promise<ServerEntitlement> {
   const res = await authFetch('/api/me/entitlement')
-  if (!res.ok) return { authenticated: false, isPaid: false, plan: 'free', isAdmin: false }
+  if (!res.ok) return { authenticated: false, isPaid: false, hasReading: false, hasMembership: false, plan: 'free', isAdmin: false }
   return res.json()
 }

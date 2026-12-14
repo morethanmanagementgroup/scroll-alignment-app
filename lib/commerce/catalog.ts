@@ -83,7 +83,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     priceCents: planPrice('SA-READING'),
     status: 'live',
     approval: 'approved',
-    summary: 'Your full 18-section reading, built from your birth code and current season.',
+    summary: 'Your foundational 18-section self-discovery reading, built from your birth code and current season. Yours to keep.',
     details: [
       'Life path, Chinese zodiac, elemental nature and core archetype',
       'Strength, shadow, relationship, money and body patterns',
@@ -107,12 +107,13 @@ export const DEFAULT_PRODUCTS: Product[] = [
     approval: 'approved',
     summary: 'A year of your Daily Alignment, journal, My Map and member features. Renews yearly; cancel any time.',
     details: [
-      'Includes your full birth-code reading',
-      'Personalized Daily Alignment, journal check-ins, routines and streaks',
+      'Personalized Daily Alignment every morning, in the app and by email',
+      'Journal check-ins, routines, streaks and calendar',
       'My Map astrocartography',
       'Renews at the same price each year until you cancel',
     ],
-    entitlements: ['scroll_membership', 'scroll_reading'],
+    // Separate from the one-time reading (Dec 14): membership does not include it.
+    entitlements: ['scroll_membership'],
     requiresShipping: false,
     revenueCategory: 'scroll:membership',
     purchasePath: '/onboarding',

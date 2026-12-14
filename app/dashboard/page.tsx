@@ -273,5 +273,5 @@ function LoadingDashboard() {
 }
 
 export default function DashboardPageGated() {
-  return <PaidGate><DashboardPage /></PaidGate>
+  return <PaidGate need="membership"><DashboardPage /></PaidGate>
 }

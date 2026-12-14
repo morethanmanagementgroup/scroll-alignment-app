@@ -145,5 +145,5 @@ function CalendarPage() {
 }
 
 export default function CalendarPageGated() {
-  return <PaidGate><CalendarPage /></PaidGate>
+  return <PaidGate need="membership"><CalendarPage /></PaidGate>
 }

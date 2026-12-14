@@ -324,5 +324,5 @@ function Method({ data }: { data: NatalMapResult }) {
 }
 
 export default function MapPageGated() {
-  return <PaidGate><MapPage /></PaidGate>
+  return <PaidGate need="membership"><MapPage /></PaidGate>
 }

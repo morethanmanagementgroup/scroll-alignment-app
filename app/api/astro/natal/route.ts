@@ -17,7 +17,7 @@ export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
 
 export async function GET(req: NextRequest) {
-  const auth = await requirePaidUser(req)
+  const auth = await requirePaidUser(req, 'membership')
   if (!auth.ok) return auth.response
 
   const chart = auth.profile?.birthChart as BirthChartRecord | undefined

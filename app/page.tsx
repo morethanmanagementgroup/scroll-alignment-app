@@ -193,9 +193,9 @@ export default async function HomePage() {
           </div>
           <div className="mx-auto mt-16 grid max-w-5xl border border-scroll-border md:grid-cols-2">
             <div className="p-8 md:p-12">
-              <p className="eyebrow text-scroll-bone-dim">Full reading</p>
+              <p className="eyebrow text-scroll-bone-dim">Complete Scroll Alignment</p>
               <p className="mt-4 font-display text-6xl">{price('SA-READING')}</p>
-              <p className="mt-1 text-[13px] text-scroll-bone-dim">one time</p>
+              <p className="mt-1 text-[13px] text-scroll-bone-dim">one time · who you are</p>
               <ul className="mt-8 space-y-3 text-[14px] text-scroll-bone-dim">
                 <li>Your complete 18-section birth-code reading</li>
                 <li>Strength, shadow, money, relationship and body patterns</li>
@@ -204,14 +204,14 @@ export default async function HomePage() {
               <Link href="/onboarding" className="btn-ghost mt-10 w-full">Get my reading</Link>
             </div>
             <div className="border-t border-scroll-border bg-scroll-charcoal/60 p-8 md:border-l md:border-t-0 md:p-12">
-              <p className="eyebrow text-scroll-gold">Annual membership</p>
+              <p className="eyebrow text-scroll-gold">Scroll Membership</p>
               <p className="mt-4 font-display text-6xl">{price('SA-MEMBER-ANNUAL')}</p>
-              <p className="mt-1 text-[13px] text-scroll-bone-dim">per year</p>
+              <p className="mt-1 text-[13px] text-scroll-bone-dim">per year · how you practice it</p>
               <ul className="mt-8 space-y-3 text-[14px] text-scroll-bone-dim">
-                <li>Everything in the full reading</li>
                 <li>Your personalized Daily Alignment, every day</li>
                 <li>Journal, routines, streaks and calendar</li>
                 <li>My Map astrocartography</li>
+                <li>The full 18-section reading is a separate, one-time purchase</li>
               </ul>
               <Link href="/onboarding" className="btn-gold mt-10 w-full">Become a member</Link>
             </div>
