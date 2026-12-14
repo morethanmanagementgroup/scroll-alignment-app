@@ -1,4 +1,6 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
+import { authFetch } from '@/lib/clientAuth'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
@@ -87,7 +89,7 @@ function ErrorScreen({ onRetry }: { onRetry: () => void }) {
 }
 
 // ── Main report page ──────────────────────────────────────────
-export default function ReportPage() {
+function ReportPage() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [report, setReport] = useState<FullScrollReport | null>(null)
@@ -104,11 +106,9 @@ export default function ReportPage() {
     }, 2800)
 
     try {
-      const res = await fetch('/api/generate-report', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ user: u }),
-      })
+      // The server builds the prompt from your stored profile and checks
+      // membership itself.
+      const res = await authFetch('/api/generate-report', { method: 'POST', body: '{}' })
 
       clearInterval(interval)
 
@@ -327,4 +327,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
       {children}
     </div>
   )
+}
+
+export default function ReportPageGated() {
+  return <PaidGate><ReportPage /></PaidGate>
 }

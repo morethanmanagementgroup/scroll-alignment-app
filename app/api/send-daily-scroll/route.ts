@@ -9,6 +9,7 @@
 // ============================================================
 
 import { NextRequest, NextResponse } from 'next/server'
+import { requirePaidUser } from '@/lib/server/auth'
 import { createClient } from '@supabase/supabase-js'
 import { buildDailyScrollEmail } from '@/lib/email/dailyScrollEmail'
 import { generateDailyScrollTemplate } from '@/lib/scrollEngine'
@@ -25,12 +26,14 @@ function getAdminClient() {
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json()
-    const { userId, testMode = false } = body
-
-    if (!userId) {
-      return NextResponse.json({ error: 'userId required' }, { status: 400 })
-    }
+    // Only a signed-in paid member can trigger this, and only for their own
+    // account (the admin may name another user).
+    const auth = await requirePaidUser(req)
+    if (!auth.ok) return auth.response
+    const body = await req.json().catch(() => ({}))
+    const testMode = body?.testMode === true
+    const userId =
+      auth.entitlement.isAdmin && typeof body?.userId === 'string' && body.userId ? body.userId : auth.user.id
 
     const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://scroll-alignment.vercel.app'
     const today  = new Date().toISOString().split('T')[0]

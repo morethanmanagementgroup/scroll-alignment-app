@@ -1,4 +1,5 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
@@ -8,7 +9,7 @@ import { storage, getTodayString, generateId } from '@/lib/storage'
 import { getDefaultMorningRoutine, getDefaultEveningRoutine } from '@/lib/scrollEngine'
 import type { Routine, RoutineItem } from '@/lib/types'
 
-export default function RoutinePage() {
+function RoutinePage() {
   const router = useRouter()
   const [routine, setRoutine] = useState<Routine | null>(null)
   const [newItem, setNewItem] = useState({ morning: '', evening: '' })
@@ -143,4 +144,8 @@ export default function RoutinePage() {
       </div>
     </div>
   )
+}
+
+export default function RoutinePageGated() {
+  return <PaidGate><RoutinePage /></PaidGate>
 }

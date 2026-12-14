@@ -1,4 +1,6 @@
 'use client'
+import PaidGate from '@/components/auth/PaidGate'
+import { authFetch } from '@/lib/clientAuth'
 import { useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Header from '@/components/layout/Header'
@@ -12,7 +14,7 @@ import type { User } from '@/lib/types'
 
 const FOCUS_AREAS = Object.keys(FOCUS_MESSAGES) as (keyof typeof FOCUS_MESSAGES)[]
 
-export default function SettingsPage() {
+function SettingsPage() {
   const router = useRouter()
   const [user, setUser] = useState<User | null>(null)
   const [tab, setTab] = useState<'profile' | 'intention' | 'notifications' | 'data'>('profile')
@@ -106,10 +108,9 @@ export default function SettingsPage() {
     if (!user) return
     setEmailSending(true)
     try {
-      const res = await fetch('/api/send-daily-scroll', {
+      const res = await authFetch('/api/send-daily-scroll', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user.id, testMode: true }),
+        body: JSON.stringify({ testMode: true }),
       })
       if (res.ok) {
         setEmailSent(true)
@@ -382,4 +383,8 @@ export default function SettingsPage() {
       </div>
     </div>
   )
+}
+
+export default function SettingsPageGated() {
+  return <PaidGate><SettingsPage /></PaidGate>
 }
