@@ -10,6 +10,7 @@ export const MEMBER_TABS: NavItem[] = [
   { href: '/map', label: 'Map' },
 ]
 export const MEMBER_MORE: NavItem[] = [
+  { href: '/alignment', label: 'The 33-day alignment' },
   { href: '/journal', label: 'Journal' },
   { href: '/routine', label: 'Rituals' },
   { href: '/settings', label: 'Settings' },

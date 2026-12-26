@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import PaidGate, { useEntitlement } from '@/components/auth/PaidGate'
 import MemberShell from '@/components/member/MemberShell'
+import AlignmentCard from '@/components/member/AlignmentCard'
 import SaveNote from '@/components/member/SaveNote'
 import SkyScene, { lightAt } from '@/components/member/SkyScene'
 import ReferralWidget from '@/components/dashboard/ReferralWidget'
@@ -156,6 +157,8 @@ function TodayPage() {
             : <SaveNote className="mt-5 text-[15px]" />)}
         </div>
       </section>
+
+      <AlignmentCard days={days} today={today} />
 
       <section className="m-band">
         <div className="m-in">
