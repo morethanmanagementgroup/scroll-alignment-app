@@ -3,6 +3,7 @@ import { stripe } from '@/lib/stripe'
 import { APP_URL } from '@/lib/siteConfig'
 import { getCatalogFresh } from '@/lib/commerce/server'
 import { getAuthUser } from '@/lib/server/auth'
+import { stripeProductFor } from '@/lib/center/stripe'
 
 const REFERRAL_COUPON_ID = 'SCROLL_REF_10'
 
@@ -64,6 +65,9 @@ export async function POST(req: NextRequest) {
       allowPromoCodes = false
     }
 
+    // A fixed Stripe product, so a code can be limited to the reading or the membership.
+    const stripeProduct = await stripeProductFor(product)
+
     let session
 
     if (isAnnual) {
@@ -71,13 +75,15 @@ export async function POST(req: NextRequest) {
         payment_method_types: ['card'],
         customer_email: email,
         mode: 'subscription',
+        // A code that makes the first year free asks for no card, so it can't turn into a surprise charge.
+        payment_method_collection: 'if_required',
         ...(allowPromoCodes ? { allow_promotion_codes: true } : { discounts }),
         billing_address_collection: 'auto',
         line_items: [
           {
             price_data: {
               currency: 'usd',
-              product_data: { name: product.name, description: product.summary, metadata: { sku: product.sku } },
+              product: stripeProduct,
               unit_amount: product.priceCents,
               recurring: { interval: 'year' },
             },
@@ -102,7 +108,7 @@ export async function POST(req: NextRequest) {
           {
             price_data: {
               currency: 'usd',
-              product_data: { name: product.name, description: product.summary, metadata: { sku: product.sku } },
+              product: stripeProduct,
               unit_amount: product.priceCents,
             },
             quantity: 1,

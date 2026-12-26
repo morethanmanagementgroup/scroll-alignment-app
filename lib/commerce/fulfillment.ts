@@ -10,6 +10,7 @@ import { DEFAULT_PRODUCTS, Entitlement, Product } from './catalog'
 import { getCatalogFresh as getCatalog } from './server'
 import { emailShell, escapeHtml, sendEmail } from '@/lib/server/email'
 import { APP_URL } from '@/lib/siteConfig'
+import { recordPaymentDetails } from '@/lib/center/payment'
 
 const LEGACY_PLAN_SKU: Record<string, string> = { annual: 'SA-MEMBER-ANNUAL', reading: 'SA-READING' }
 
@@ -166,6 +167,7 @@ export async function handleCheckoutCompleted(session: Stripe.Checkout.Session, 
 
   // One-time side effects, only the first time this order is recorded.
   if (!isNewOrder) return
+  await recordPaymentDetails(orderId!, session)
   for (const { line, product } of products) {
     if (product.requiresShipping) {
       const { error } = await db.rpc('decrement_inventory', { p_sku: product.sku, p_qty: line.qty })

@@ -1,3 +1,3 @@
 // Codes limited to one product need checkout to sell fixed Stripe products.
-// The checkout change ships separately; until then only "Everything" codes can be made.
-export const SCOPED_CODES = false
+// Checkout does that from this version on. Set to false if that change is ever rolled back.
+export const SCOPED_CODES = true
