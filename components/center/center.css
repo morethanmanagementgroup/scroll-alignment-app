@@ -1,0 +1,74 @@
+/* Owner command center. Everything is scoped under .cc so no other page changes. */
+.cc { min-height: 100vh; background: #07070C; color: #F0EBE1; font: 15px/1.5 var(--font-sans), system-ui, sans-serif; font-variant-numeric: lining-nums; --pad: clamp(16px, 3.5vw, 48px); }
+.cc * { min-width: 0; }
+.cc h1, .cc h2, .cc .serif { font-family: var(--font-display), Georgia, serif; font-weight: 600; font-variant-numeric: lining-nums; }
+.cc h1 { font-size: 40px; line-height: 1.05; }
+.cc h2 { font-size: 25px; line-height: 1.15; }
+.cc .big { font-family: var(--font-display), Georgia, serif; font-weight: 600; font-size: 44px; line-height: 1; }
+.cc .dim { color: #B8B0A4; }
+.cc .sm { font-size: 13px; line-height: 1.5; }
+.cc .goldtext { color: #E2C98A; }
+.cc .bad { color: #F0A08C; }
+.cc :focus-visible { outline: 2px solid #E2C98A; outline-offset: 2px; }
+.cc a:not(.gold):not(.line):not(.nav) { color: #E2C98A; text-decoration: underline; text-underline-offset: 3px; }
+.cc button { text-align: left; }
+.cc button:disabled { opacity: .5; cursor: default; }
+.cc .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 24px; padding: 12px var(--pad); border-bottom: 1px solid #232338; }
+.cc .nav { display: inline-flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px; color: #B8B0A4; border-bottom: 2px solid transparent; }
+.cc .nav:hover { color: #F0EBE1; }
+.cc .nav[aria-current=page] { color: #E2C98A; border-bottom-color: #C9A96E; }
+.cc main { padding: 38px var(--pad) 56px; display: flex; flex-direction: column; gap: 30px; }
+.cc .panel { border-top: 1px solid #45455F; padding: 22px 0 6px; }
+.cc .solid { border: 0; border-radius: 6px; padding: 26px 28px; background: #F0EBE1; color: #07070C; }
+.cc .solid .dim { color: #4C463D; }
+.cc .solid .line { box-shadow: inset 0 0 0 1px #07070C; }
+.cc .solid .gold { background: #07070C; color: #F0EBE1; }
+.cc .solid .field { background: #fff; color: #07070C; }
+.cc .solid :focus-visible { outline-color: #07070C; }
+.cc .solid .bad { color: #8E2A14; }
+.cc .gold { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 20px; border-radius: 6px; background: #C9A96E; color: #07070C; font-weight: 600; }
+.cc .gold:hover:not(:disabled) { background: #E2C98A; }
+.cc .line { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 6px; box-shadow: inset 0 0 0 1px #45455F; }
+.cc .line:hover:not(:disabled) { box-shadow: inset 0 0 0 1px #C9A96E; }
+.cc .chip { display: inline-block; padding: 3px 10px; border-radius: 99px; font-size: 13px; white-space: nowrap; background: #232338; color: #F0EBE1; }
+.cc .chip.on { background: #C9A96E; color: #07070C; }
+.cc .chip.warn { background: #F0A08C; color: #07070C; }
+.cc .chip.gift { background: #8A6BB0; color: #07070C; }
+.cc .chip.done { background: #4A78D0; color: #07070C; }
+.cc .pick { min-height: 44px; padding: 0 16px; border-radius: 99px; background: #161624; color: #B8B0A4; }
+.cc .pick[aria-pressed=true] { background: #F0EBE1; color: #07070C; font-weight: 600; }
+.cc .field { width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 6px; border: 1px solid #45455F; background: #0D0D1A; color: #F0EBE1; font-size: 16px; color-scheme: dark; }
+.cc .solid .field { color-scheme: light; }
+.cc label { display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: #B8B0A4; }
+.cc .solid label { color: #4C463D; }
+.cc .scroll { overflow-x: auto; position: relative; }
+.cc table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 14px; }
+.cc th { font-weight: 500; color: #B8B0A4; text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid #2F2F47; font-size: 13px; }
+.cc td, .cc tbody th { padding: 12px 14px 12px 0; border-bottom: 1px solid #232338; color: #F0EBE1; font-size: 14px; vertical-align: middle; }
+.cc tbody tr:last-child td, .cc tbody tr:last-child th { border-bottom: 0; }
+.cc .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; width: 100%; padding: 13px 0; border-bottom: 1px solid #232338; }
+.cc .row:last-child { border-bottom: 0; }
+.cc .two { display: flex; flex-wrap: wrap; gap: 26px 52px; align-items: flex-start; }
+.cc .wrap { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cc .col { display: flex; flex-direction: column; gap: 14px; }
+.cc .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 24px; margin-top: 18px; }
+.cc .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 26px; align-items: start; }
+.cc .card { background: #12121F; border-radius: 6px; padding: 16px; display: flex; flex-direction: column; gap: 6px; overflow-wrap: anywhere; }
+.cc .track { height: 10px; border-radius: 4px; background: #232338; margin-top: 6px; }
+.cc .track > div { height: 10px; border-radius: 4px; background: #4A78D0; }
+.cc .track.g > div { background: #C9A96E; }
+.cc .hero { position: relative; min-height: 470px; padding: 38px var(--pad) 34px; display: flex; flex-direction: column; justify-content: space-between; gap: 36px; isolation: isolate; }
+.cc .hero img { object-fit: cover; object-position: 72% 22%; z-index: -1; }
+.cc .area { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 52px; padding: 6px 0; border-bottom: 1px solid rgba(240, 235, 225, .32); text-shadow: 0 1px 8px #07070C; }
+.cc .area:hover { border-bottom-color: #E2C98A; color: #E2C98A; }
+.cc .deck { display: flex; flex-wrap: wrap; border-top: 1px solid #C9A96E; border-bottom: 1px solid #C9A96E; }
+.cc .deck > section { flex: 1 1 380px; padding: 32px var(--pad); display: flex; flex-direction: column; gap: 14px; }
+.cc .next { background: #C9A96E; color: #07070C; }
+.cc .next :focus-visible { outline-color: #07070C; }
+.cc .next .line { box-shadow: inset 0 0 0 1px #07070C; }
+.cc .next .gold { background: #07070C; color: #F0EBE1; }
+.cc .rail { display: grid; grid-template-columns: 110px repeat(28, minmax(0, 1fr)); min-height: 40px; border-bottom: 1px solid #232338; align-items: stretch; }
+.cc .rail > * { display: flex; align-items: center; justify-content: center; }
+.cc .rail > :first-child { justify-content: flex-start; }
+.cc .dot { display: flex; align-items: center; justify-content: center; width: 25px; height: 25px; border-radius: 50%; background: #F0EBE1; color: #07070C; font-size: 13px; }
+@media (max-width: 560px) { .cc .hero { min-height: 540px; } .cc .hero img { object-position: 78% 22%; } .cc .solid { padding: 20px; } }
