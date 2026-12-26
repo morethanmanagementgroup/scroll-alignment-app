@@ -3,7 +3,7 @@
 // Supabase-ready structure. localStorage for MVP.
 // ============================================================
 
-import type { BirthChartRecord, LocationContext } from './astro/types'
+import type { BirthChartRecord, LocationContext, Place } from './astro/types'
 
 export type FocusArea =
   | 'Purpose' | 'Business' | 'Love' | 'Healing' | 'Discipline'
@@ -42,6 +42,8 @@ export interface User {
   createdAt: string          // ISO 8601
   /** Reading chapters marked "That's me" (y) or "Not quite" (n). */
   readingNotes?: Record<string, 'y' | 'n'>
+  /** Places kept from My Map. */
+  savedPlaces?: Place[]
   /** First-touch campaign values (utm_*, landing page) captured at sign-up. Marketing only; not trusted for access. */
   attribution?: Record<string, string>
 }

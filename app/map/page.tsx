@@ -1,6 +1,6 @@
 'use client'
 import PaidGate from '@/components/auth/PaidGate'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -8,8 +8,10 @@ import MemberShell from '@/components/member/MemberShell'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import BirthDetailsForm from '@/components/astro/BirthDetailsForm'
+import WishPanel from '@/components/map/WishPanel'
 import PlaceSearch from '@/components/astro/PlaceSearch'
 import { storage } from '@/lib/storage'
+import { fetchCloudProfile, saveProfileFields } from '@/lib/supabaseSync'
 import { authFetch, fetchEntitlement } from '@/lib/clientAuth'
 import { lineDistances } from '@/lib/astro/geometry'
 import { ANGLES, BODIES } from '@/lib/astro/conventions'
@@ -42,6 +44,10 @@ function MapPage() {
   const [angles, setAngles] = useState<AngleName[]>(ANGLES)
   const [city, setCity] = useState<Place | null>(null)
   const [selected, setSelected] = useState<{ body: PlanetName; angle: AngleName } | null>(null)
+  const [wish, setWish] = useState<AngleName | null>(null)
+  const [saved, setSaved] = useState<Place[]>([])
+  const [saveFailed, setSaveFailed] = useState(false)
+  const mapBox = useRef<HTMLDivElement>(null)
   const [units, setUnits] = useState<'km' | 'mi'>('km')
 
   const load = useCallback(async () => {
@@ -66,6 +72,9 @@ function MapPage() {
     if (!u) { router.push('/onboarding'); return }
     if (!u.isPaid) { router.push('/unlock'); return }
     setUser(u)
+    setSaved(u.savedPlaces ?? [])
+    // Another device may have saved more since.
+    void fetchCloudProfile().then(p => { if (p) setSaved(p.savedPlaces ?? []) })
     load()
   }, [router, load])
 
@@ -80,6 +89,18 @@ function MapPage() {
     const d = distances.find(x => x.body === selected.body && x.angle === selected.angle)
     return d ? { ...d } : null
   }, [selected, distances])
+
+  const pickWish = (a: AngleName | null) => { setWish(a); setAngles(a ? [a] : ANGLES); setBodies(BODIES); setSelected(null) }
+  const showPlace = (p: Place, body?: PlanetName, angle?: AngleName) => {
+    setCity(p)
+    setSelected(body && angle ? { body, angle } : null)
+    mapBox.current?.scrollIntoView({ block: 'center' })
+  }
+  const toggleSaved = async (p: Place) => {
+    const next = saved.some(s => s.id === p.id) ? saved.filter(s => s.id !== p.id) : [...saved, p]
+    setSaved(next)
+    setSaveFailed(!(await saveProfileFields({ savedPlaces: next })))
+  }
 
   if (!user) return null
   const chart = view.kind === 'map' || view.kind === 'time-unknown' ? view.chart : view.kind === 'confirm' ? view.chart : null
@@ -151,9 +172,12 @@ function MapPage() {
                 </div>
               )}
 
+              <WishPanel data={view.data} wish={wish} onWish={pickWish} chosen={city?.id} onChoose={showPlace} saved={saved} onSave={toggleSaved} fmt={fmt} />
+              {saveFailed && <p role="alert" className="mb-4 text-sm text-red-300">Your saved places did not reach your account. Check your connection and save again.</p>}
+
               <div className="grid lg:grid-cols-[minmax(0,1fr)_340px] gap-5">
                 <div className="space-y-4 min-w-0">
-                  <div className="scroll-card overflow-hidden h-[58vh] min-h-[340px] sm:h-[520px]">
+                  <div ref={mapBox} className="scroll-card overflow-hidden h-[58vh] min-h-[340px] sm:h-[520px]">
                     <AstroMap
                       lines={view.data.lines}
                       bodies={bodies}
@@ -171,6 +195,11 @@ function MapPage() {
                   <Card className="!p-5">
                     <h2 className="font-serif text-lg mb-3">Check a city</h2>
                     <PlaceSearch value={city} onChange={p => { setCity(p); setSelected(null) }} placeholder="Search any city…" />
+                    {city && (
+                      <button className="m-btn mt-3 w-full" aria-pressed={saved.some(s => s.id === city.id)} onClick={() => toggleSaved(city)}>
+                        {saved.some(s => s.id === city.id) ? `${city.name} is saved` : `Save ${city.name}`}
+                      </button>
+                    )}
                     {city && (
                       <div className="mt-4">
                         <div className="flex items-center justify-between mb-2">
@@ -205,6 +234,15 @@ function MapPage() {
                       </div>
                     )}
                   </Card>
+
+                  {saved.length > 0 && (
+                    <Card className="!p-5">
+                      <h2 className="font-serif text-lg mb-2">Places you saved</h2>
+                      <ul>
+                        {saved.map(s => <li key={s.id}><button className="min-h-[44px] w-full text-left hover:text-scroll-gold" onClick={() => showPlace(s)}>{s.name}, {s.countryName}</button></li>)}
+                      </ul>
+                    </Card>
+                  )}
 
                   {(selected || (city && highlight)) && (
                     <LineCard body={(selected ?? highlight)!.body} angle={(selected ?? highlight)!.angle}
