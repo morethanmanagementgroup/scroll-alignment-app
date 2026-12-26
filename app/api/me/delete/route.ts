@@ -58,6 +58,7 @@ export async function POST(req: NextRequest) {
     ['orders', db.from('orders').update({ user_id: null }).eq('user_id', userId)],
   ]
   if (email) steps.push(['waitlist', db.from('waitlist_signups').delete().eq('email', email)])
+  if (email) steps.push(['messages', db.from('cc_messages').delete().eq('email', email)], ['leads', db.from('cc_leads').delete().eq('email', email)])
   for (const [name, p] of steps) {
     const { error } = await p
     if (error) problems.push(`${name}: ${error.message}`)

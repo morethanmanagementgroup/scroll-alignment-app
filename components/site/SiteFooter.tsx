@@ -38,6 +38,7 @@ export default function SiteFooter({ variant = 'scroll' }: { variant?: 'scroll' 
             <li><Link className={link} href="/shop">Shop</Link></li>
             <li><Link className={link} href="/onboarding">Discover your birth code</Link></li>
             <li><Link className={link} href="/signin">Sign in</Link></li>
+            <li><Link className={link} href="/contact">Contact</Link></li>
           </ul>
         </div>
         <div>
