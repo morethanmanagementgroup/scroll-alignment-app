@@ -24,6 +24,10 @@ export interface DayEntry {
   move?: { status: 'done' | 'skipped'; text: string; at: string }
   journal?: Partial<Record<SessionKey, JournalSession>>
   routine?: DayRoutine
+  /** Joined (or left, when start is null) the 33-day alignment on this day. */
+  begin?: { start: string | null; at: string }
+  /** The day's 33-day practice. */
+  practice?: { done: boolean; at: string }
 }
 
 export const MAX_TEXT = 20000
@@ -43,6 +47,8 @@ export function mergeEntry(a: DayEntry, b: DayEntry): DayEntry {
   const arrive = newer(a.arrive, b.arrive); if (arrive) out.arrive = arrive
   const move = newer(a.move, b.move); if (move) out.move = move
   const routine = newer(a.routine, b.routine); if (routine) out.routine = routine
+  const begin = newer(a.begin, b.begin); if (begin) out.begin = begin
+  const practice = newer(a.practice, b.practice); if (practice) out.practice = practice
   const journal: DayEntry['journal'] = {}
   for (const k of SESSION_KEYS) {
     const x = a.journal?.[k], y = b.journal?.[k]
@@ -57,6 +63,7 @@ export function mergeEntry(a: DayEntry, b: DayEntry): DayEntry {
 export function isLit(e: DayEntry | undefined | null): boolean {
   if (!e) return false
   return e.move?.status === 'done'
+    || !!e.practice?.done
     || SESSION_KEYS.some(k => !!e.journal?.[k]?.completedAt)
     || !!e.routine?.morningCompleted
     || !!e.routine?.eveningCompleted
@@ -99,6 +106,10 @@ export function sanitizeEntry(input: unknown, now = Date.now()): DayEntry {
   if (a && energy) out.arrive = { energy, at: time(a.at, now) }
   const m = obj(o.move)
   if (m && (m.status === 'done' || m.status === 'skipped')) out.move = { status: m.status, text: text(m.text, 500), at: time(m.at, now) }
+  const b = obj(o.begin)
+  if (b && (b.start === null || isDateString(b.start))) out.begin = { start: b.start as string | null, at: time(b.at, now) }
+  const p = obj(o.practice)
+  if (p) out.practice = { done: p.done === true, at: time(p.at, now) }
   const j = obj(o.journal)
   if (j) {
     const journal: DayEntry['journal'] = {}

@@ -115,6 +115,7 @@ function DayDetail({ date, today }: { date: string; today: string }) {
       <p className="m-soft min-h-[26px]">{message}</p>
       {energy !== null && <p className="mt-2">You arrived {ENERGY_WORDS[energy - 1].toLowerCase()}.</p>}
       {entry?.move && <p className="mt-2">{entry.move.status === 'done' ? 'You did your move: ' : 'You set this one down: '}{entry.move.text}</p>}
+      {entry?.practice?.done && <p className="mt-2">You kept your 33-day practice.</p>}
       {(entry?.routine?.morningCompleted || entry?.routine?.eveningCompleted) && (
         <p className="mt-2">{entry.routine.morningCompleted && entry.routine.eveningCompleted ? 'Both rituals complete.' : `${entry.routine.morningCompleted ? 'Morning' : 'Evening'} ritual complete.`}</p>
       )}
