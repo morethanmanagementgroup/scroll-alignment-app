@@ -4,8 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import Header from '@/components/layout/Header'
-import Sidebar from '@/components/layout/Sidebar'
+import MemberShell from '@/components/member/MemberShell'
 import Card from '@/components/ui/Card'
 import Button from '@/components/ui/Button'
 import BirthDetailsForm from '@/components/astro/BirthDetailsForm'
@@ -87,14 +86,10 @@ function MapPage() {
   const fmt = (km: number) => (units === 'km' ? formatKm(km) : formatMiles(km))
 
   return (
-    <div className="bg-scroll-black min-h-screen flex">
-      <Sidebar isPaid />
-      <div className="flex-1 min-w-0">
-        <Header isPaid withSidebar />
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10">
+    <MemberShell>
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
           <div className="mb-6">
-            <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-1">Astrocartography</p>
-            <h1 className="font-serif text-3xl sm:text-4xl">My Map</h1>
+            <h1 className="m-h1">Where in the world</h1>
             <p className="text-scroll-bone-dim mt-2 max-w-2xl">
               Where each planet was rising, setting, overhead or underfoot at the moment you were born — and how close any city is to those lines.
             </p>
@@ -224,9 +219,8 @@ function MapPage() {
               <Method data={view.data} />
             </>
           )}
-        </main>
-      </div>
-    </div>
+        </div>
+    </MemberShell>
   )
 }
 

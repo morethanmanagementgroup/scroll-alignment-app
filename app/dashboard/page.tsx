@@ -1,277 +1,215 @@
 'use client'
-import PaidGate from '@/components/auth/PaidGate'
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Header from '@/components/layout/Header'
-import Sidebar from '@/components/layout/Sidebar'
-import Card from '@/components/ui/Card'
-import Button from '@/components/ui/Button'
-import StreakTracker from '@/components/ui/StreakTracker'
-import ShareableScrollCard from '@/components/ui/ShareableScrollCard'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import Image from 'next/image'
+import Link from 'next/link'
+import PaidGate, { useEntitlement } from '@/components/auth/PaidGate'
+import MemberShell from '@/components/member/MemberShell'
+import SaveNote from '@/components/member/SaveNote'
+import SkyScene, { lightAt } from '@/components/member/SkyScene'
 import ReferralWidget from '@/components/dashboard/ReferralWidget'
-import { storage, getTodayString, formatDate } from '@/lib/storage'
-import { generateDailyScroll } from '@/lib/scrollEngine'
+import ShareableScrollCard from '@/components/ui/ShareableScrollCard'
+import { energyOf, isLit, stepOf } from '@/lib/member/day'
+import { useDays, useNow, useTheme } from '@/lib/member/hooks'
+import { ENERGY_WORDS, moveFor, openingFor, pathLine, questionFor, whyFor } from '@/lib/member/moves'
+import { passageFor } from '@/lib/member/passage'
+import { putDays } from '@/lib/member/store'
+import { daysBetween, litCount, yearWindow } from '@/lib/member/year'
 import { generateReferralCode } from '@/lib/referral'
-import { saveToCloud } from '@/lib/supabaseSync'
-import type { User, DailyScroll, DailyJournal } from '@/lib/types'
+import { generateDailyScroll, generateFullReport } from '@/lib/scrollEngine'
+import { formatDate, storage } from '@/lib/storage'
+import { saveProfileFields } from '@/lib/supabaseSync'
+import portrait from '@/public/images/brainz/BTB_WEB_MeetBrainzPortrait_2026-12-03_V1.jpg'
 
-function DashboardPage() {
-  const router = useRouter()
-  const [user, setUser] = useState<User | null>(null)
-  const [scroll, setScroll] = useState<DailyScroll | null>(null)
-  const [completions, setCompletions] = useState({ morning: false, main: false, journal: false, evening: false })
-  const [todayJournal, setTodayJournal] = useState<DailyJournal | null>(null)
-  const [loading, setLoading] = useState(true)
+const STEPS = ['Arrive', 'Move', 'Reflect'] as const
 
-  const today = getTodayString()
+function TodayPage() {
+  const ent = useEntitlement()
+  const { today, hour } = useNow()
+  const days = useDays()
+  const theme = useTheme(today)
+  const [user, setUser] = useState(() => storage.getUser()!)
+  const [turn, setTurn] = useState(0)
+  const [note, setNote] = useState('')
+  const [born, setBorn] = useState(false)
+  const [full, setFull] = useState(false)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const moved = useRef(false)
 
+  // Members from before referral codes existed get one now.
   useEffect(() => {
-    let u = storage.getUser()
-    if (!u) { router.push('/onboarding'); return }
-    if (!u.isPaid) { router.push('/unlock'); return }
+    if (user.referralCode) return
+    const referralCode = generateReferralCode()
+    setUser({ ...user, referralCode })
+    void saveProfileFields({ referralCode })
+  }, [user])
+  useEffect(() => { setTurn(0); setNote(''); setBorn(false) }, [today])
 
-    // Back-fill referral code for existing paid users who don't have one yet
-    if (!u.referralCode) {
-      u = {
-        ...u,
-        referralCode: generateReferralCode(),
-        referralBalance: u.referralBalance ?? 0,
-        referralCount: u.referralCount ?? 0,
-      }
-      storage.saveUser(u)
-      // Sync to cloud non-blocking
-      saveToCloud(u.id).catch(() => {})
-    }
+  const entry = days[today]
+  const step = stepOf(entry)
+  // After a step, move focus to the new question for keyboard and screen readers.
+  useEffect(() => { if (moved.current) heading.current?.focus() }, [step])
 
-    setUser(u)
+  const first = Object.keys(days).filter(d => d <= today).sort()[0] ?? today
+  const year = yearWindow(first, today)
+  const stars = litCount(days)
+  const light = lightAt(hour)
+  const weekday = new Date(today + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' })
+  const energy = entry?.arrive?.energy ?? energyOf(entry) ?? 3
 
-    let ds = storage.getDailyScroll(today)
-    if (!ds) {
-      const adminTheme = storage.getAdminThemeForDate(today)
-      ds = generateDailyScroll(u, today, adminTheme, adminTheme ? 'admin-curated' : 'template')
-      storage.saveDailyScroll(ds)
-    }
-    setScroll(ds)
-    setCompletions({
-      morning: !!storage.getRoutine(today)?.morningCompleted,
-      main:    (ds.completionScore ?? 0) >= 50,
-      journal: !!storage.getDailyJournal(today),
-      evening: !!storage.getRoutine(today)?.eveningCompleted,
-    })
-    // Load today's three-session journal
-    const dj = storage.getDailyJournal(today)
-    setTodayJournal(dj ?? null)
+  const scroll = useMemo(
+    () => (theme === undefined ? null : generateDailyScroll(user, today, theme, theme ? 'admin-curated' : 'template')),
+    [user, today, theme],
+  )
+  // The day's written move is for days with some energy; low days get a smaller one.
+  const written = energy >= 3 && turn === 0 ? theme?.powerMove?.trim() : ''
+  const move = entry?.move?.text || written || moveFor(today, energy, turn)
+  const question = theme?.journalPrompt?.trim() || questionFor(today)
+  const report = ent.hasReading ? storage.getFullReport() ?? generateFullReport(user) : null
+  const passage = report ? passageFor(report, user.readingNotes ?? {}, daysBetween('2026-01-01', today)) : null
 
-    setLoading(false)
-  }, [router, today])
+  const save = (part: Parameters<typeof putDays>[0][string]) => {
+    const wasLit = isLit(entry)
+    moved.current = true
+    setFull(!putDays({ [today]: part }, { unsent: true }))
+    if (!wasLit && isLit(part)) setBorn(true)
+  }
+  const at = () => new Date().toISOString()
+  const reflect = () => save({ journal: { evening: { response: note.trim(), energyRating: energy, completedAt: at() } } })
 
-  const score = [completions.morning, completions.main, completions.journal, completions.evening]
-    .filter(Boolean).length * 25
+  const say = step === 'done'
+    ? `That is star number ${stars}. It stays lit, even if tomorrow gets away from you.\nI have been told humans call this “showing up”. I like it.`
+    : step === 'reflect'
+      ? (light === 'evening' ? 'The light is going. This is the part where most humans pick up the small glowing rectangle.\nGive me two honest lines first.'
+        : 'Noted. The sun is still up, so there is no rush to be wise about it.\nCome back this evening, or tell me now.')
+      : step === 'move' ? `${ENERGY_WORDS[energy - 1]}. Thank you for not saying “fine”. I have shaped the day around that.\n${pathLine(user.lifePathNumber)}`
+        : `${openingFor(today)}\nTell me how you are arriving, and I will size the day to fit.`
 
-  if (loading || !user || !scroll) return <LoadingDashboard />
+  const index = STEPS.indexOf(step === 'arrive' ? 'Arrive' : step === 'move' ? 'Move' : 'Reflect') + (step === 'done' ? 1 : 0)
 
   return (
-    <div className="bg-scroll-black min-h-screen flex">
-      <Sidebar isPaid />
-      <div className="flex-1 min-w-0">
-        <Header isPaid withSidebar />
-        <main className="max-w-4xl mx-auto px-6 py-10">
+    <MemberShell>
+      <section className="m-sky">
+        <SkyScene light={light} days={days} start={year.start} length={year.length} today={today} dayIndex={daysBetween(year.start, today)} born={born} />
+        <div className="m-sky-t">
+          <h1 className="m-h1 max-w-[11ch]">Good {light === 'morning' ? 'morning' : light === 'midday' ? 'afternoon' : 'evening'}, {user.firstName}</h1>
+          <p className="mt-3 max-w-[34ch] text-[17px]">{formatDate(today)}. {isLit(entry) ? 'Today is part of your sky.' : 'One star is waiting for today.'}</p>
+        </div>
+        <Link href="/sky" className="m-sky-c"><b>{stars}</b>{stars === 1 ? 'star lit' : 'stars lit'} since {formatDate(first).split(', ').slice(1, 2)}</Link>
+      </section>
 
-          {/* Date & Score */}
-          <div className="flex items-start justify-between gap-4 mb-8 animate-fade-in">
-            <div>
-              <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-1">Daily Alignment</p>
-              <h1 className="font-serif text-2xl sm:text-3xl">{formatDate(today)}</h1>
-              <p className="text-scroll-bone-dim text-sm mt-1">{scroll.theme}</p>
-              {scroll.generationMode === 'admin-curated' && (
-                <span className="inline-block mt-2 text-xs text-scroll-gold/50 border border-scroll-gold/20 px-2 py-0.5 rounded">
-                  ✦ Admin-Curated
-                </span>
-              )}
-            </div>
-            <div className="shrink-0 text-center scroll-card-gold px-4 py-3 sm:px-6 sm:py-4">
-              <p className="font-serif text-3xl text-scroll-gold">{score}</p>
-              <p className="text-scroll-bone-dim/60 text-xs">Alignment Score</p>
-              <div className="mt-2 flex gap-1 justify-center">
-                {[completions.morning, completions.main, completions.journal, completions.evening].map((c, i) => (
-                  <div key={i} className={`w-2 h-2 rounded-full ${c ? 'bg-scroll-gold' : 'bg-scroll-border'}`} />
-                ))}
+      <section className="m-deck">
+        <div className="m-guide">
+          <div className="m-guide-img">
+            <Image src={portrait} alt="Brainz, your guide" fill sizes="(max-width: 900px) 36vw, 18vw" className="object-cover object-[50%_20%]" />
+          </div>
+          <div className="m-guide-p"><p className="m-say">{say}</p></div>
+        </div>
+
+        <div className="m-step">
+          <ol className="m-prog">
+            {STEPS.map((s, i) => <li key={s} className={i <= index ? 'on' : ''} aria-current={i === index ? 'step' : undefined}>{s}{i < index ? ', done' : ''}</li>)}
+          </ol>
+
+          {step === 'arrive' && (
+            <>
+              <p>Do this now, ten seconds</p>
+              <h2 ref={heading} tabIndex={-1} className="m-h2 mt-1.5 outline-none">How are you arriving today?</h2>
+              <div className="m-energy">
+                {ENERGY_WORDS.map((w, i) => <button key={w} className="m-btn" onClick={() => save({ arrive: { energy: i + 1, at: at() } })}><b>{i + 1}</b>{w}</button>)}
               </div>
-            </div>
-          </div>
-
-          {/* Energy */}
-          <div className="scroll-card-gold p-6 mb-6 animate-slide-up">
-            <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-2">Today's Energy</p>
-            <p className="text-scroll-bone leading-relaxed">{scroll.energy}</p>
-          </div>
-
-          {/* Main Grid */}
-          <div className="grid md:grid-cols-2 gap-4 mb-6 animate-slide-up">
-            <ScrollBlock label="Spiritual Assignment" content={scroll.spiritualAssignment} icon="◉" />
-            <ScrollBlock label="Business Assignment"  content={scroll.businessAssignment}  icon="◆" />
-            <ScrollBlock label="Body Assignment"      content={scroll.bodyAssignment}       icon="○" />
-            <ScrollBlock label="Emotional Check-In"   content={scroll.emotionalCheckIn}     icon="◇" />
-          </div>
-
-          {/* Shadow & Power Move */}
-          <div className="grid md:grid-cols-2 gap-4 mb-6 animate-slide-up">
-            <Card variant="dark" className="border-red-900/20">
-              <p className="text-red-400/60 text-xs tracking-widest uppercase mb-2">Shadow to Watch</p>
-              <p className="text-scroll-bone-dim text-sm leading-relaxed">{scroll.shadowToWatch}</p>
-            </Card>
-            <Card variant="dark" className="border-scroll-gold/20">
-              <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-2">Power Move</p>
-              <p className="text-scroll-bone text-sm leading-relaxed font-medium">{scroll.powerMove}</p>
-            </Card>
-          </div>
-
-          {/* Affirmation */}
-          <div className="scroll-card text-center p-8 mb-6 animate-slide-up">
-            <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-3">Today's Affirmation</p>
-            <p className="font-serif text-xl text-scroll-bone italic">"{scroll.affirmation}"</p>
-          </div>
-
-          {/* Frequency & Action Window */}
-          <div className="grid md:grid-cols-2 gap-4 mb-6 animate-slide-up">
-            <Card>
-              <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-2">Frequency</p>
-              <p className="text-scroll-bone-dim text-sm">{scroll.frequency}</p>
-            </Card>
-            <Card>
-              <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-2">Recommended Action Window</p>
-              <p className="text-scroll-bone-dim text-sm">{scroll.actionWindow}</p>
-            </Card>
-          </div>
-
-          {/* Today's Journal — three-session preview */}
-          <div className="scroll-card mb-6 animate-slide-up">
-            <div className="p-6 flex items-start justify-between">
-              <div className="flex-1">
-                <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-3">Today&apos;s Journal</p>
-                <div className="flex gap-3">
-                  {(['morning', 'afternoon', 'evening'] as const).map((key, i) => {
-                    const icons = ['◈', '◉', '✦']
-                    const labels = ['Morning', 'Afternoon', 'Evening']
-                    const done = !!(todayJournal?.[key]?.completedAt)
-                    return (
-                      <div key={key} className="flex flex-col items-center gap-1.5">
-                        <div className={`w-9 h-9 rounded-full border flex items-center justify-center text-sm transition-all ${
-                          done
-                            ? 'border-scroll-gold/50 bg-scroll-gold/10 text-scroll-gold'
-                            : 'border-scroll-border text-scroll-bone-dim/40'
-                        }`}>
-                          {done ? '✓' : icons[i]}
-                        </div>
-                        <span className="text-scroll-bone-dim/40 text-xs">{labels[i]}</span>
-                      </div>
-                    )
-                  })}
-                </div>
+              <p>Your answer changes what Brainz asks of you next.</p>
+            </>
+          )}
+          {step === 'move' && (theme === undefined ? <p>Bringing you today’s move…</p> : (
+            <>
+              <p>Your one move for {weekday}</p>
+              <h2 ref={heading} tabIndex={-1} className="m-h2 mb-3 mt-1.5 outline-none">{move}</h2>
+              <p>{turn ? 'Same intention, different door.' : whyFor(energy)}</p>
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <button className="m-btn m-btn-gold" onClick={() => save({ move: { status: 'done', text: move, at: at() } })}>I did it</button>
+                <button className="m-btn" onClick={() => setTurn(t => t + 1)}>Give me another</button>
+                <button className="m-btn" onClick={() => save({ move: { status: 'skipped', text: move, at: at() } })}>Not today</button>
               </div>
-              <button
-                onClick={() => router.push('/journal')}
-                className="text-scroll-gold/60 hover:text-scroll-gold text-xs tracking-widest uppercase transition-colors mt-1"
-              >
-                Open →
-              </button>
-            </div>
-            {scroll.journalPrompt && (
-              <div className="px-6 pb-5 border-t border-scroll-border/40 pt-4">
-                <p className="text-scroll-bone-dim/60 text-xs italic leading-relaxed">
-                  &ldquo;{scroll.journalPrompt}&rdquo;
-                </p>
+            </>
+          ))}
+          {step === 'reflect' && (
+            <>
+              <p>{entry?.move?.status === 'done' ? 'Your star is lit. One question before the day closes' : 'Before the day closes'}</p>
+              <h2 ref={heading} tabIndex={-1} id="reflect-q" className="m-h2 mb-4 mt-1.5 outline-none">{question}</h2>
+              <textarea rows={3} maxLength={20000} aria-labelledby="reflect-q" placeholder="Two honest lines. No one else is shown this." value={note} onChange={e => setNote(e.target.value)} />
+              <div className="mt-3.5"><button className="m-btn m-btn-gold" disabled={!note.trim()} onClick={reflect}>{isLit(entry) ? 'Close the day' : 'Light today’s star'}</button></div>
+            </>
+          )}
+          {step === 'done' && (
+            <>
+              <p>{weekday} is complete</p>
+              <h2 ref={heading} tabIndex={-1} className="m-h2 mb-3 mt-1.5 outline-none">Your star is lit.</h2>
+              {entry?.journal?.evening?.response && <p className="whitespace-pre-line">“{entry.journal.evening.response}”</p>}
+              <div className="mt-6 flex flex-wrap gap-2.5">
+                <Link href="/sky" className="m-btn m-btn-gold">See it in your sky</Link>
+                <Link href="/journal" className="m-btn">Open the journal</Link>
               </div>
-            )}
-          </div>
+            </>
+          )}
+          {step !== 'arrive' && (full
+            ? <p role="alert" className="mt-5 font-semibold">This browser is out of storage, so your last answer may not be kept. Copy your words before you leave.</p>
+            : <SaveNote className="mt-5 text-[15px]" />)}
+        </div>
+      </section>
 
-          {/* Evening Reflection */}
-          <Card className="mb-10 animate-slide-up">
-            <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-2">Evening Reflection</p>
-            <p className="text-scroll-bone-dim text-sm leading-relaxed">{scroll.eveningReflection}</p>
-          </Card>
-
-          {/* Completion Checklist + Share — side by side on md+ */}
-          <div className="grid md:grid-cols-2 gap-4 animate-slide-up">
-            <div className="scroll-card p-6">
-              <p className="text-scroll-gold/60 text-xs tracking-widest uppercase mb-4">Today's Completion</p>
-              <div className="space-y-3">
-                {[
-                  { key: 'morning', label: 'Morning Routine', link: '/routine' },
-                  { key: 'main',    label: 'Main Action Completed', link: null },
-                  { key: 'journal', label: 'Journal Entry', link: '/journal' },
-                  { key: 'evening', label: 'Evening Reflection', link: '/routine' },
-                ].map(item => (
-                  <div key={item.key} className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <button
-                        onClick={() => {
-                          if (item.key === 'main') {
-                            setCompletions(c => ({ ...c, main: !c.main }))
-                          }
-                        }}
-                        className={`w-5 h-5 rounded border-2 flex items-center justify-center transition-all ${
-                          completions[item.key as keyof typeof completions]
-                            ? 'bg-scroll-gold border-scroll-gold text-scroll-black'
-                            : 'border-scroll-border'
-                        }`}
-                      >
-                        {completions[item.key as keyof typeof completions] && '✓'}
-                      </button>
-                      <span className="text-scroll-bone-dim text-sm">{item.label}</span>
-                    </div>
-                    {item.link && (
-                      <button onClick={() => router.push(item.link!)}
-                        className="text-scroll-gold/60 text-xs hover:text-scroll-gold">→</button>
-                    )}
-                  </div>
-                ))}
+      <section className="m-band">
+        <div className="m-in">
+          <h2 className="m-h2">The rest of today</h2>
+          {scroll ? (
+            <>
+              <p className="m-soft mt-2">{scroll.theme}</p>
+              <div className="m-cols mt-7">
+                {([
+                  ['The energy', scroll.energy], ['Spirit', scroll.spiritualAssignment], ['Work', scroll.businessAssignment],
+                  ['Body', scroll.bodyAssignment], ['Watch for', scroll.shadowToWatch], ['Best hours', scroll.actionWindow],
+                  ['Frequency', scroll.frequency], ['Say it once', scroll.affirmation],
+                ] as const).map(([h, t]) => <div key={h} className="m-item"><h3 className="m-h3 mb-2">{h}</h3><p className="m-soft">{t}</p></div>)}
               </div>
-            </div>
+            </>
+          ) : <p className="m-soft mt-4">Opening today’s message…</p>}
+        </div>
+      </section>
 
-            {/* Shareable Card */}
-            <ShareableScrollCard scroll={scroll} user={user} />
+      {passage && (
+        <section className="m-band bg-[#1c2e5a]">
+          <div className="m-in m-two">
+            <div><h2 className="m-h2">From your Scroll</h2><p className="mt-3">{passage.title}</p><Link href="/report" className="m-btn mt-6">Open my reading</Link></div>
+            <p className="m-say">{passage.text}</p>
           </div>
+        </section>
+      )}
 
-          {/* Streak Tracker */}
-          <div className="mt-4 animate-slide-up">
-            <StreakTracker />
+      <section className="m-band">
+        <div className="m-in m-cols">
+          <div className="m-item">
+            <h3 className="m-h3 mb-2">Journal</h3>
+            <p className="m-soft mb-5">Morning, afternoon and evening pages, for the days that need more room.</p>
+            <Link href="/journal" className="m-btn">Write in my journal</Link>
           </div>
-
-          {/* Referral Widget */}
-          <div className="mt-6 mb-10 animate-slide-up">
-            <ReferralWidget user={user} />
+          <div className="m-item">
+            <h3 className="m-h3 mb-2">Rituals</h3>
+            <p className="m-soft mb-5">{entry?.routine?.morningCompleted && entry?.routine?.eveningCompleted ? 'Both of today’s rituals are complete.'
+              : entry?.routine?.morningCompleted ? 'Morning is complete. Evening is waiting for you.' : 'Your morning and evening steps, in your own order.'}</p>
+            <Link href="/routine" className="m-btn">Open my rituals</Link>
           </div>
+        </div>
+      </section>
 
-        </main>
-      </div>
-    </div>
+      <section className="m-band pt-0">
+        <div className="m-in grid gap-6 md:grid-cols-2">
+          {scroll && <ShareableScrollCard scroll={{ ...scroll, powerMove: move }} user={user} />}
+          <ReferralWidget user={user} />
+        </div>
+      </section>
+    </MemberShell>
   )
 }
 
-function ScrollBlock({ label, content, icon }: { label: string; content: string; icon: string }) {
-  return (
-    <Card>
-      <div className="flex items-center gap-2 mb-3">
-        <span className="text-scroll-gold">{icon}</span>
-        <p className="text-scroll-gold/60 text-xs tracking-widest uppercase">{label}</p>
-      </div>
-      <p className="text-scroll-bone-dim text-sm leading-relaxed">{content}</p>
-    </Card>
-  )
-}
-
-function LoadingDashboard() {
-  return (
-    <div className="bg-scroll-black min-h-screen flex items-center justify-center">
-      <div className="text-center animate-pulse">
-        <p className="font-serif text-scroll-gold text-xl">Preparing your Daily Alignment.</p>
-        <p className="text-scroll-bone-dim text-sm mt-2">A moment of stillness.</p>
-      </div>
-    </div>
-  )
-}
-
-export default function DashboardPageGated() {
-  return <PaidGate need="membership"><DashboardPage /></PaidGate>
+export default function TodayPageGated() {
+  return <PaidGate need="membership"><TodayPage /></PaidGate>
 }

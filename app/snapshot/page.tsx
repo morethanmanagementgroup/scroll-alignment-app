@@ -113,6 +113,9 @@ export default function SnapshotPage() {
         </Card>
 
         {/* ── LOCKED SECTION ── */}
+        {user.isPaid ? (
+          <div className="text-center"><Link href="/report" className="btn-gold">Open my reading</Link></div>
+        ) : (
         <div className="relative animate-slide-up">
           <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-scroll-black/80 backdrop-blur-sm rounded-xl border border-scroll-gold/20 p-8 text-center">
             <p className="text-scroll-gold text-2xl mb-2">✦</p>
@@ -142,6 +145,7 @@ export default function SnapshotPage() {
             ))}
           </div>
         </div>
+        )}
 
       </div>
     </div>

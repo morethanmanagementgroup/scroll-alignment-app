@@ -6,6 +6,7 @@ import Header from '@/components/layout/Header'
 import Button from '@/components/ui/Button'
 import { supabase } from '@/lib/supabase'
 import { restoreFromCloud } from '@/lib/supabaseSync'
+import { prepareMember } from '@/lib/member/prepare'
 
 function SignInContent() {
   const router = useRouter()
@@ -39,8 +40,14 @@ function SignInContent() {
     }
 
     if (data.user) {
+      prepareMember(data.user.id, data.user.email)
       const restored = await restoreFromCloud(data.user.id)
-      if (!restored) {
+      if (restored === 'error') {
+        setError('You are signed in, but we could not load your Scroll. Please try again in a moment.')
+        setLoading(false)
+        return
+      }
+      if (restored === 'none') {
         // No cloud data — they may have created account without data yet
         router.push('/onboarding')
         return

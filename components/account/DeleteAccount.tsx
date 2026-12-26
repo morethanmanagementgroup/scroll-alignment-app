@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { authFetch } from '@/lib/clientAuth'
 import { supabase } from '@/lib/supabase'
 import { storage } from '@/lib/storage'
+import { forgetDays } from '@/lib/member/store'
 
 export default function DeleteAccount() {
   const [open, setOpen] = useState(false)
@@ -21,6 +22,7 @@ export default function DeleteAccount() {
       if (!res.ok) { setError(d.error ?? 'Deletion failed. Please contact support.'); setBusy(false); return }
       await supabase.auth.signOut().catch(() => {})
       storage.clearAll()
+      forgetDays()
       window.location.href = '/?account=deleted'
     } catch {
       setError('Deletion failed. Please contact support.'); setBusy(false)

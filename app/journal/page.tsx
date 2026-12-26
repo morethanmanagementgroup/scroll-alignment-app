@@ -1,11 +1,13 @@
 'use client'
 import PaidGate from '@/components/auth/PaidGate'
-import { useEffect, useState } from 'react'
-import { useRouter } from 'next/navigation'
-import Header from '@/components/layout/Header'
-import Sidebar from '@/components/layout/Sidebar'
-import { storage, getTodayString, formatDate } from '@/lib/storage'
-import type { DailyJournal, JournalSession, User } from '@/lib/types'
+import { useState } from 'react'
+import MemberShell from '@/components/member/MemberShell'
+import SaveNote from '@/components/member/SaveNote'
+import { useDays, useNow } from '@/lib/member/hooks'
+import { ENERGY_WORDS } from '@/lib/member/moves'
+import { journalOf, saveJournal } from '@/lib/member/store'
+import { formatDate } from '@/lib/storage'
+import type { DailyJournal, JournalSession } from '@/lib/types'
 
 // ── Session definitions ───────────────────────────────────────────
 type SessionKey = 'morning' | 'afternoon' | 'evening'
@@ -44,41 +46,18 @@ const SESSIONS: {
   },
 ]
 
-const ENERGY_LABELS: Record<number, string> = {
-  1: 'Depleted',
-  2: 'Low',
-  3: 'Steady',
-  4: 'Energized',
-  5: 'Aligned',
-}
-
 // ── Component ─────────────────────────────────────────────────────
 function JournalPage() {
-  const router = useRouter()
-  const [user, setUser]           = useState<User | null>(null)
-  const [today]                   = useState(getTodayString())
-  const [journal, setJournal]     = useState<DailyJournal>({ date: today })
+  const { today } = useNow()
+  const days = useDays()
+  const journal: DailyJournal = journalOf(today, days[today]) ?? { date: today }
   const [activeSession, setActiveSession] = useState<SessionKey | null>(null)
   const [draft, setDraft]         = useState<{ energyRating: number; response: string }>({ energyRating: 3, response: '' })
-  const [saving, setSaving]       = useState(false)
   const [saved, setSaved]         = useState(false)
   const [view, setView]           = useState<'today' | 'history'>('today')
-  const [history, setHistory]     = useState<DailyJournal[]>([])
-
-  useEffect(() => {
-    const u = storage.getUser()
-    if (!u) { router.push('/onboarding'); return }
-    if (!u.isPaid) { router.push('/unlock'); return }
-    setUser(u)
-
-    // Load today's journal
-    const j = storage.getDailyJournal(today)
-    if (j) setJournal(j)
-
-    // Load history
-    const all = storage.getAllDailyJournals() as DailyJournal[]
-    setHistory(all.filter(j => j.date !== today))
-  }, [router, today])
+  const [full, setFull]           = useState(false)
+  const history = Object.keys(days).filter(d => d !== today).sort().reverse()
+    .map(d => journalOf(d, days[d])).filter((j): j is DailyJournal => j !== null)
 
   const openSession = (key: SessionKey) => {
     const existing = journal[key]
@@ -92,16 +71,14 @@ function JournalPage() {
 
   const handleSave = () => {
     if (!activeSession) return
-    setSaving(true)
     const session: JournalSession = {
       energyRating: draft.energyRating,
       response: draft.response.trim(),
       completedAt: new Date().toISOString(),
     }
-    const updated: DailyJournal = { ...journal, [activeSession]: session }
-    setJournal(updated)
-    ;storage.saveDailyJournal(updated)
-    setSaving(false)
+    // Keep the page open if the browser refuses to store it.
+    if (!saveJournal({ date: today, [activeSession]: session })) { setFull(true); return }
+    setFull(false)
     setSaved(true)
     setTimeout(() => {
       setActiveSession(null)
@@ -113,24 +90,20 @@ function JournalPage() {
   const sessionDef = SESSIONS.find(s => s.key === activeSession)
 
   return (
-    <div className="bg-scroll-black min-h-screen flex">
-      {user && <Sidebar isPaid={user.isPaid} />}
-
-      <div className="flex-1 min-w-0 flex flex-col">
-        <Header isPaid={!!user?.isPaid} withSidebar={!!user} />
-
-        <main className="flex-1 max-w-2xl mx-auto w-full px-6 pt-24 pb-20">
+    <MemberShell>
+        <div className="max-w-2xl mx-auto w-full px-6 py-12">
 
           {/* ── Page header ─────────────────────────────────── */}
           <div className="mb-8">
             <p className="text-scroll-gold/50 tracking-[0.3em] text-xs uppercase mb-2">Daily Journal</p>
-            <h1 className="font-serif text-3xl mb-1">{formatDate(today)}</h1>
+            <h1 className="m-h2 mb-1">{formatDate(today)}</h1>
             <p className="text-scroll-bone-dim/60 text-sm">
               {completedCount === 0 && 'Begin your first session when ready.'}
               {completedCount === 1 && 'One session complete. Two remain.'}
               {completedCount === 2 && 'Two sessions complete. One remains.'}
-              {completedCount === 3 && 'All three sessions complete. ✦'}
+              {completedCount === 3 && 'All three sessions complete.'}
             </p>
+            <SaveNote className="mt-2 text-sm text-scroll-bone-dim" />
           </div>
 
           {/* ── Tab nav ─────────────────────────────────────── */}
@@ -206,7 +179,7 @@ function JournalPage() {
                         {/* Energy rating */}
                         <div className="mb-6">
                           <p className="text-scroll-gold/50 text-xs tracking-widest uppercase mb-3">
-                            Energy Level — <span className="text-scroll-gold/80 normal-case not-italic">{ENERGY_LABELS[draft.energyRating]}</span>
+                            Energy Level — <span className="text-scroll-gold/80 normal-case not-italic">{ENERGY_WORDS[draft.energyRating - 1]}</span>
                           </p>
                           <div className="flex gap-2">
                             {[1, 2, 3, 4, 5].map(n => (
@@ -224,8 +197,8 @@ function JournalPage() {
                             ))}
                           </div>
                           <div className="flex justify-between text-scroll-bone-dim/30 text-xs mt-1.5 px-1">
-                            <span>Depleted</span>
-                            <span>Aligned</span>
+                            <span>{ENERGY_WORDS[0]}</span>
+                            <span>{ENERGY_WORDS[4]}</span>
                           </div>
                         </div>
 
@@ -241,17 +214,21 @@ function JournalPage() {
                           />
                         </div>
 
+                        {full && (
+                          <p role="alert" className="mb-4 text-red-300 text-sm">This browser is out of storage, so your words were not kept. Copy them somewhere safe before you leave this page.</p>
+                        )}
+
                         {/* Save */}
                         <button
                           onClick={handleSave}
-                          disabled={saving || saved}
+                          disabled={saved}
                           className={`w-full py-3 rounded-lg text-sm font-semibold transition-all ${
                             saved
                               ? 'bg-scroll-gold/20 text-scroll-gold border border-scroll-gold/30'
                               : 'bg-gold-gradient text-scroll-black hover:opacity-90'
                           }`}
                         >
-                          {saving ? 'Saving...' : saved ? '✓ Saved' : 'Complete Session'}
+                          {saved ? 'Saved' : 'Save this page'}
                         </button>
                       </div>
                     )}
@@ -328,7 +305,7 @@ function JournalPage() {
                                 ))}
                               </div>
                             </div>
-                            <p className="text-scroll-bone-dim/60 text-xs leading-relaxed line-clamp-2">
+                            <p className="text-scroll-bone-dim text-sm leading-relaxed whitespace-pre-line break-words">
                               {session.response}
                             </p>
                           </div>
@@ -341,9 +318,8 @@ function JournalPage() {
             </div>
           )}
 
-        </main>
-      </div>
-    </div>
+        </div>
+    </MemberShell>
   )
 }
 

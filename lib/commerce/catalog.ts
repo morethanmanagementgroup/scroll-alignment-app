@@ -108,7 +108,7 @@ export const DEFAULT_PRODUCTS: Product[] = [
     summary: 'A year of your Daily Alignment, journal, My Map and member features. Renews yearly; cancel any time.',
     details: [
       'Personalized Daily Alignment every morning, in the app and by email',
-      'Journal check-ins, routines, streaks and calendar',
+      'Journal, rituals and My Sky: a star for every day you show up',
       'My Map astrocartography',
       'Renews at the same price each year until you cancel',
     ],

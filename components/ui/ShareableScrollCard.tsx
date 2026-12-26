@@ -229,7 +229,7 @@ export default function ShareableScrollCard({ scroll, user }: ShareableScrollCar
 
     ctx.font = '12px Inter, system-ui, sans-serif'
     ctx.fillStyle = 'rgba(240, 235, 225, 0.35)'
-    ctx.fillText('scroll-alignment.com', W / 2, bottomY + 66)
+    ctx.fillText('scrollalignment.com', W / 2, bottomY + 66)
 
     // ── Score badge ──────────────────────────────────────────
     // Small pill top-right corner
