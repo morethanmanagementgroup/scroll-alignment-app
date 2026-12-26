@@ -49,7 +49,7 @@ export default function Today({ data: s, error, reload }: SummaryProps) {
   }
   const areas: [string, string, Tab][] = [
     ['Leads', `${s.leads.open} open`, 'leads'], ['People', `${s.growth.accounts} joined`, 'people'], ['Money', money(s.kept), 'money'],
-    ['Inbox', s.waiting ? `${s.waiting} waiting` : 'Clear', 'inbox'], ['Marketing', s.toApprove ? `${s.toApprove} to approve` : 'All approved', 'marketing'], ['Members', `${s.members.active} active`, 'members'],
+    ['Inbox', s.waiting ? `${s.waiting} waiting` : 'Clear', 'inbox'], ['Marketing', s.toApprove ? `${s.toApprove} to approve` : 'Clear', 'marketing'], ['Members', `${s.members.active} active`, 'members'],
   ]
   const peak = Math.max(1, ...s.growth.perDay.map(d => d.count))
 
