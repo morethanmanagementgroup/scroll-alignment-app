@@ -11,6 +11,7 @@ export const MEMBER_TABS: NavItem[] = [
 ]
 export const MEMBER_MORE: NavItem[] = [
   { href: '/alignment', label: 'The 33-day alignment' },
+  { href: '/two-scrolls', label: 'Two Scrolls' },
   { href: '/journal', label: 'Journal' },
   { href: '/routine', label: 'Rituals' },
   { href: '/settings', label: 'Settings' },

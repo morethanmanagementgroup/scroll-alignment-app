@@ -7,7 +7,7 @@
 const MASTER_NUMBERS = new Set([11, 22, 33])
 
 /** Reduce a number to a single digit, preserving master numbers */
-function reduceNumber(n: number): number {
+export function reduceNumber(n: number): number {
   if (MASTER_NUMBERS.has(n)) return n
   if (n < 10) return n
   const sum = String(n).split('').reduce((acc, d) => acc + parseInt(d), 0)
