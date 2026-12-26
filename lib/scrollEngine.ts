@@ -137,7 +137,7 @@ export function generateDailyScrollTemplate(
     businessAssignment:  personalizeDailyText(dayTheme.businessAssignment, user),
     bodyAssignment:      dayTheme.bodyAssignment,
     emotionalCheckIn:    dayTheme.emotionalCheckIn,
-    shadowToWatch:       `${dayTheme.shadowToWatch} — For the ${getArchetype(user.lifePathNumber).name}: ${template.snapshotShadow.split('—')[0].trim()}.`,
+    shadowToWatch:       `${dayTheme.shadowToWatch} — For ${getArchetype(user.lifePathNumber).name}: ${template.snapshotShadow.split('—')[0].trim()}.`,
     powerMove:           dayTheme.powerMove,
     affirmation,
     frequency:           dayTheme.frequency,
@@ -165,25 +165,28 @@ export function generateDailyScrollAdminCurated(
   const affirmation = template.affirmations[dom % template.affirmations.length]
 
   // Merge admin theme with user-personalized content
+  // A field left blank in admin falls back to the day's template.
+  const base = generateDailyScrollTemplate(user, date)
+  const or = (value: string | undefined, fallback: string) => (value?.trim() ? value : fallback)
   const personalizedBusiness = `${adminTheme.businessMessage} — For you specifically: ${FOCUS_MESSAGES[user.currentFocus]?.actionStep ?? 'Take the action that has been waiting.'}`
   const personalizedShadow   = `${adminTheme.shadowOfDay} — Your personal pattern to watch: ${template.snapshotShadow.split('—')[0].trim()}.`
 
   return {
     userId:              user.id,
     date,
-    theme:               adminTheme.collectiveTheme,
-    energy:              adminTheme.moonSeasonalNote,
-    spiritualAssignment: adminTheme.spiritualMessage,
-    businessAssignment:  personalizedBusiness,
-    bodyAssignment:      adminTheme.bodyMessage,
+    theme:               or(adminTheme.collectiveTheme, base.theme),
+    energy:              or(adminTheme.moonSeasonalNote, base.energy),
+    spiritualAssignment: or(adminTheme.spiritualMessage, base.spiritualAssignment),
+    businessAssignment:  adminTheme.businessMessage?.trim() ? personalizedBusiness : base.businessAssignment,
+    bodyAssignment:      or(adminTheme.bodyMessage, base.bodyAssignment),
     emotionalCheckIn:    `Check in with yourself: how is your ${user.currentFocus.toLowerCase()} focus feeling today?`,
-    shadowToWatch:       personalizedShadow,
-    powerMove:           adminTheme.powerMove,
+    shadowToWatch:       adminTheme.shadowOfDay?.trim() ? personalizedShadow : base.shadowToWatch,
+    powerMove:           or(adminTheme.powerMove, base.powerMove),
     affirmation,
-    frequency:           adminTheme.suggestedFrequency,
-    journalPrompt:       adminTheme.journalPrompt,
+    frequency:           or(adminTheme.suggestedFrequency, base.frequency),
+    journalPrompt:       or(adminTheme.journalPrompt, base.journalPrompt),
     actionWindow:        '8am – 12pm · Your peak execution window',
-    eveningReflection:   adminTheme.eveningReflection,
+    eveningReflection:   or(adminTheme.eveningReflection, base.eveningReflection),
     completionScore:     0,
     generationMode:      'admin-curated',
   }

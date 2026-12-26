@@ -149,10 +149,10 @@ export default function UnlockPage() {
             <ul className="space-y-3 mb-8 flex-1">
               {[
                 'Your Daily Alignment every morning, in the app and by email',
-                'Private journal with morning, midday and evening check-ins',
-                'Routines, streaks and your alignment calendar',
+                'One guided step at a time, sized to how you arrive',
+                'Private journal and daily rituals, saved to your account',
+                'My Sky: a star for every day you show up, and it never resets',
                 'My Map: where on Earth you feel most aligned',
-                'Saved history of every Daily Alignment',
                 'Early access to new member features',
               ].map(f => (
                 <li key={f} className="flex items-start gap-3">

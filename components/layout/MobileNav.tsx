@@ -3,49 +3,21 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { supabase } from '@/lib/supabase'
-import { storage } from '@/lib/storage'
-
-const NAV_PAID = [
-  { href: '/dashboard', label: 'Daily Alignment', icon: '◈' },
-  { href: '/journal',   label: 'Journal',      icon: '✦' },
-  { href: '/routine',   label: 'Routine',      icon: '○' },
-  { href: '/streak',    label: 'Streak',       icon: '◆' },
-  { href: '/calendar',  label: 'Calendar',     icon: '◇' },
-  { href: '/map',       label: 'My Map',       icon: '⊕' },
-  { href: '/library',   label: 'Library',      icon: '◉' },
-  { href: '/report',    label: 'Full Report',  icon: '▣' },
-  { href: '/settings',  label: 'Settings',     icon: '⌘' },
-]
-
-// Reading-only customers (one-time Complete Scroll Alignment, no membership).
-const NAV_READING = [
-  { href: '/report',   label: 'My Scroll Alignment', icon: '▣' },
-  { href: '/snapshot', label: 'My Snapshot',         icon: '◆' },
-  { href: '/unlock?need=membership', label: 'Become a Member', icon: '✦' },
-  { href: '/account',  label: 'Account',             icon: '◎' },
-]
-
-const NAV_FREE = [
-  { href: '/snapshot', label: 'My Snapshot',      icon: '◆' },
-  { href: '/unlock',   label: 'Unlock Full Scroll', icon: '✦' },
-  { href: '/settings', label: 'Settings',          icon: '⌘' },
-  { href: '/account',  label: 'Account & Billing', icon: '◎' },
-]
+import type { NavItem } from '@/lib/member/nav'
+import { signOutSafely } from '@/lib/member/sync'
 
 interface MobileNavProps {
   isPaid?: boolean
+  nav: NavItem[]
 }
 
 const ADMIN_EMAIL = 'morethanmanagementgroup@gmail.com'
 
-export default function MobileNav({ isPaid = false }: MobileNavProps) {
+export default function MobileNav({ isPaid = false, nav }: MobileNavProps) {
   const [open, setOpen] = useState(false)
   const [isAdmin, setIsAdmin] = useState(false)
   const pathname = usePathname()
   const router = useRouter()
-  const [plan, setPlan] = useState<string | null>(null)
-  useEffect(() => { setPlan(storage.getUser()?.plan ?? null) }, [])
-  const nav = isPaid ? (plan === 'reading' ? NAV_READING : NAV_PAID) : NAV_FREE
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
@@ -68,9 +40,7 @@ export default function MobileNav({ isPaid = false }: MobileNavProps) {
 
   const handleSignOut = async () => {
     setOpen(false)
-    await supabase.auth.signOut()
-    storage.clearAll()
-    router.push('/')
+    if (await signOutSafely()) router.push('/')
   }
 
   return (
@@ -103,7 +73,7 @@ export default function MobileNav({ isPaid = false }: MobileNavProps) {
         {/* Drawer header */}
         <div className="flex items-center justify-between px-5 py-5 border-b border-scroll-border">
           <Link
-            href={isPaid ? '/dashboard' : '/snapshot'}
+            href={nav[0].href}
             className="font-serif text-xl gold-text tracking-widest"
             onClick={() => setOpen(false)}
           >
@@ -132,7 +102,6 @@ export default function MobileNav({ isPaid = false }: MobileNavProps) {
                     : 'text-scroll-bone-dim hover:text-scroll-bone hover:bg-scroll-card'
                 }`}
               >
-                <span className="text-base w-5 text-center">{item.icon}</span>
                 {item.label}
                 {active && <span className="ml-auto w-1.5 h-1.5 rounded-full bg-scroll-gold" />}
               </Link>

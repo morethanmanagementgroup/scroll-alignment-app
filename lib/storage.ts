@@ -9,6 +9,7 @@ import type {
   DailyScroll, JournalEntry, Routine,
   AdminDailyTheme, StorageAdapter, DailyJournal,
 } from './types'
+import { journalOf, loadDays, routineOf, saveJournal, saveRoutine } from './member/store'
 
 const KEYS = {
   user:         'sa_user',
@@ -16,8 +17,6 @@ const KEYS = {
   report:       'sa_report',
   dailys:       'sa_daily_scrolls',
   journals:     'sa_journals',
-  dailyJournal: 'sa_daily_journal',
-  routines:     'sa_routines',
   adminThemes:  'sa_admin_themes',
 } as const
 
@@ -70,31 +69,16 @@ export const storage: StorageAdapter = {
     safeSet(KEYS.journals, all)
   },
 
-  // Daily Journal (three-session format)
-  getDailyJournal: (date: string): DailyJournal | null => {
-    const all = safeGet<Record<string, DailyJournal>>(KEYS.dailyJournal) ?? {}
-    return all[date] ?? null
-  },
-  saveDailyJournal: (journal: DailyJournal): void => {
-    const all = safeGet<Record<string, DailyJournal>>(KEYS.dailyJournal) ?? {}
-    all[journal.date] = journal
-    safeSet(KEYS.dailyJournal, all)
-  },
-  getAllDailyJournals: (): DailyJournal[] => {
-    const all = safeGet<Record<string, DailyJournal>>(KEYS.dailyJournal) ?? {}
-    return Object.values(all).sort((a, b) => b.date.localeCompare(a.date))
-  },
-
-  // Routines
-  getRoutine: (date) => {
-    const all = safeGet<Record<string, Routine>>(KEYS.routines) ?? {}
-    return all[date] ?? null
-  },
-  saveRoutine: (routine) => {
-    const all = safeGet<Record<string, Routine>>(KEYS.routines) ?? {}
-    all[routine.date] = routine
-    safeSet(KEYS.routines, all)
-  },
+  // Daily Journal and Routines live in the member's days, which are saved to
+  // the account (lib/member/store.ts).
+  getDailyJournal: (date) => journalOf(date, loadDays()[date]),
+  saveDailyJournal: (journal) => { saveJournal(journal) },
+  getAllDailyJournals: () => Object.entries(loadDays())
+    .map(([date, e]) => journalOf(date, e))
+    .filter((j): j is DailyJournal => j !== null)
+    .sort((a, b) => b.date.localeCompare(a.date)),
+  getRoutine: (date) => routineOf(date, loadDays()[date]),
+  saveRoutine: (routine) => { saveRoutine(routine) },
 
   // Admin Themes
   getAdminThemes: () => safeGet<AdminDailyTheme[]>(KEYS.adminThemes) ?? [],

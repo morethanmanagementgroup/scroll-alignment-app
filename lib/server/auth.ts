@@ -37,8 +37,8 @@ export interface AuthUser { id: string; email: string }
 /**
  * Two separate products (Dec 14, 2026):
  *   hasReading    — the one-time Complete Scroll Alignment (18-section report)
- *   hasMembership — the annual membership (Daily Alignment, journal, routines,
- *                   streak, calendar, library, My Map, daily email)
+ *   hasMembership — the annual membership (Today, My sky, journal, rituals,
+ *                   My Map, daily email)
  * The membership does NOT include the full reading. isPaid = either one.
  */
 export interface Entitlement {

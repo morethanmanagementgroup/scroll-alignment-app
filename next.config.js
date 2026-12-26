@@ -33,5 +33,9 @@ nextConfig.redirects = async () => [
   { source: '/beyond-the-brainz', destination: '/brainz', permanent: false },
   { source: '/beyondthebrainz', destination: '/brainz', permanent: false },
   { source: '/b365', destination: '/brainz365', permanent: false },
+  // My Sky replaced these member pages (Dec 2026).
+  { source: '/streak', destination: '/sky', permanent: false },
+  { source: '/calendar', destination: '/sky', permanent: false },
+  { source: '/library', destination: '/sky', permanent: false },
 ]
 module.exports = nextConfig

@@ -1,25 +1,26 @@
 'use client'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { supabase } from '@/lib/supabase'
+import { FREE_NAV, MEMBER_MORE, MEMBER_TABS, READING_MORE, READING_TABS } from '@/lib/member/nav'
+import { signOutSafely } from '@/lib/member/sync'
 import { storage } from '@/lib/storage'
 import MobileNav from './MobileNav'
 
 interface HeaderProps {
   isPaid?: boolean
-  /** The page also renders <Sidebar>, so the top bar is only needed below md. */
-  withSidebar?: boolean
 }
 
-export default function Header({ isPaid = false, withSidebar = false }: HeaderProps) {
+export default function Header({ isPaid = false }: HeaderProps) {
   const pathname = usePathname()
   const router = useRouter()
   const isLanding = pathname === '/'
+  const [plan, setPlan] = useState<string | null>(null)
+  useEffect(() => { setPlan(storage.getUser()?.plan ?? null) }, [])
+  const nav = !isPaid ? FREE_NAV : plan === 'reading' ? [...READING_TABS, ...READING_MORE] : [...MEMBER_TABS, ...MEMBER_MORE]
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut()
-    storage.clearAll()
-    router.push('/')
+    if (await signOutSafely()) router.push('/')
   }
 
   if (isLanding) {
@@ -59,50 +60,22 @@ export default function Header({ isPaid = false, withSidebar = false }: HeaderPr
   }
 
   return (
-    <header className={`sticky top-0 z-50 ${withSidebar ? 'md:hidden ' : ''}bg-scroll-charcoal/90 backdrop-blur-md border-b border-scroll-border`}>
+    <header className="sticky top-0 z-50 bg-scroll-charcoal/90 backdrop-blur-md border-b border-scroll-border">
       <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
-        <Link href={isPaid ? '/dashboard' : '/snapshot'} className="font-serif text-xl gold-text tracking-widest">
+        <Link href={nav[0].href} className="font-serif text-xl gold-text tracking-widest">
           SCROLL
         </Link>
 
         {/* Desktop nav */}
         <nav className="hidden md:flex items-center gap-6 text-sm">
-          {isPaid ? (
-            <>
-              <NavLink href="/dashboard" label="Daily Alignment" current={pathname} />
-              <NavLink href="/journal" label="Journal" current={pathname} />
-              <NavLink href="/routine" label="Routine" current={pathname} />
-              <NavLink href="/streak" label="Streak" current={pathname} />
-              <NavLink href="/calendar" label="Calendar" current={pathname} />
-              <NavLink href="/map" label="My Map" current={pathname} />
-              <NavLink href="/library" label="Library" current={pathname} />
-              <NavLink href="/settings" label="Settings" current={pathname} />
-              <NavLink href="/account" label="Account" current={pathname} />
-              <button
-                onClick={handleSignOut}
-                className="text-scroll-bone-dim/50 hover:text-scroll-bone-dim transition-colors text-sm"
-              >
-                Sign Out
-              </button>
-            </>
-          ) : (
-            <>
-              <NavLink href="/snapshot" label="My Snapshot" current={pathname} />
-              <NavLink href="/unlock" label="Unlock Full Scroll" current={pathname} />
-              <NavLink href="/settings" label="Settings" current={pathname} />
-              <NavLink href="/account" label="Account" current={pathname} />
-              <button
-                onClick={handleSignOut}
-                className="text-scroll-bone-dim/50 hover:text-scroll-bone-dim transition-colors text-sm"
-              >
-                Sign Out
-              </button>
-            </>
-          )}
+          {nav.map(i => <NavLink key={i.href} href={i.href} label={i.label} current={pathname} />)}
+          <button onClick={handleSignOut} className="text-scroll-bone-dim/50 hover:text-scroll-bone-dim transition-colors text-sm">
+            Sign out
+          </button>
         </nav>
 
         {/* Mobile hamburger — renders its own drawer */}
-        <MobileNav isPaid={isPaid} />
+        <MobileNav isPaid={isPaid} nav={nav} />
       </div>
     </header>
   )

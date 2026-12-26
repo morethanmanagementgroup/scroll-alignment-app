@@ -209,7 +209,7 @@ export default async function HomePage() {
               <p className="mt-1 text-[13px] text-scroll-bone-dim">per year · how you practice it</p>
               <ul className="mt-8 space-y-3 text-[14px] text-scroll-bone-dim">
                 <li>Your personalized Daily Alignment, every day</li>
-                <li>Journal, routines, streaks and calendar</li>
+                <li>Journal, rituals and My Sky, a star for every day you show up</li>
                 <li>My Map astrocartography</li>
                 <li>The full 18-section reading is a separate, one-time purchase</li>
               </ul>

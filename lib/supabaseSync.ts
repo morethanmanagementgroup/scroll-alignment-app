@@ -6,12 +6,12 @@
 
 import { supabase } from './supabase'
 import { storage } from './storage'
-import type { JournalEntry, DailyScroll, Routine } from './types'
+import type { JournalEntry, DailyScroll, FullScrollReport, User } from './types'
 
 const SERVER_OWNED_KEYS = ['birthChart', 'aiReportLog', 'emailSendLog'] as const
 
 // ─── Save all local data to Supabase ─────────────────────────
-export async function saveToCloud(userId: string): Promise<void> {
+export async function saveToCloud(userId: string): Promise<boolean> {
   try {
     const user = storage.getUser()
     const snapshot = storage.getSnapshot()
@@ -34,39 +34,87 @@ export async function saveToCloud(userId: string): Promise<void> {
       profile = merged
     }
 
-    await supabase.from('user_profiles').upsert(
+    // Parts this browser doesn't have are left out, so an empty browser
+    // can't blank what the account already holds.
+    const { error } = await supabase.from('user_profiles').upsert(
       {
         id: userId,
         email: user?.email ?? '',
-        profile,
-        snapshot: snapshot as unknown,
-        report: report as unknown,
-        journals: journals as unknown,
+        ...(profile ? { profile } : {}),
+        ...(snapshot ? { snapshot: snapshot as unknown } : {}),
+        ...(report ? { report: report as unknown } : {}),
+        ...(journals.length ? { journals: journals as unknown } : {}),
         updated_at: new Date().toISOString(),
       },
       { onConflict: 'id' }
     )
+    if (error) console.error('[sync] profile save failed:', error.message)
+    return !error
   } catch (_e) {
-    // Never block the UI — silently fail
+    // Never block the UI
+    return false
   }
 }
 
+/**
+ * Change only these profile fields in the account and on this device.
+ * Everything else keeps its account value, so an old browser copy can't undo
+ * something changed elsewhere (such as an email unsubscribe).
+ */
+export async function saveProfileFields(fields: Partial<User>): Promise<boolean> {
+  const local = storage.getUser()
+  if (local) storage.saveUser({ ...local, ...fields })
+  try {
+    const id = await getCloudUserId()
+    if (!id) return false
+    const { data, error } = await supabase.from('user_profiles').select('profile').eq('id', id).maybeSingle()
+    if (error || !data) return false
+    const { data: rows, error: err } = await supabase.from('user_profiles')
+      .update({ profile: { ...(data.profile ?? {}), ...fields }, updated_at: new Date().toISOString() })
+      .eq('id', id).select('id')
+    return !err && !!rows?.length
+  } catch { return false }
+}
+
+/** The account's copy of the profile, or null when it can't be read. */
+export async function fetchCloudProfile(): Promise<User | null> {
+  try {
+    const id = await getCloudUserId()
+    if (!id) return null
+    const { data } = await supabase.from('user_profiles').select('profile').eq('id', id).maybeSingle()
+    return (data?.profile as User) ?? null
+  } catch { return null }
+}
+
+export async function saveReportToCloud(report: FullScrollReport): Promise<boolean> {
+  try {
+    const id = await getCloudUserId()
+    if (!id) return false
+    const { error } = await supabase.from('user_profiles')
+      .update({ report: report as unknown, updated_at: new Date().toISOString() }).eq('id', id)
+    return !error
+  } catch { return false }
+}
+
 // ─── Restore localStorage from Supabase on sign-in ───────────
-export async function restoreFromCloud(userId: string): Promise<boolean> {
+/** 'none' means the account has no Scroll yet; 'error' means we couldn't ask. */
+export async function restoreFromCloud(userId: string): Promise<'ok' | 'none' | 'error'> {
   try {
     const { data, error } = await supabase
       .from('user_profiles')
       .select('*')
       .eq('id', userId)
-      .single()
+      .maybeSingle()
 
-    if (error || !data) return false
+    if (error) return 'error'
 
     // Cast to any for flexible property access (no typed schema)
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const row = data as any
+    // A login can exist before its Scroll does.
+    if (!row?.profile?.birthDate) return 'none'
 
-    if (row.profile) storage.saveUser(row.profile)
+    storage.saveUser({ ...row.profile, id: userId })
     if (row.snapshot) storage.saveSnapshot(row.snapshot)
     if (row.report) storage.saveFullReport(row.report)
 
@@ -80,39 +128,9 @@ export async function restoreFromCloud(userId: string): Promise<boolean> {
       Object.values(scrolls).forEach(s => storage.saveDailyScroll(s))
     }
 
-    if (row.routines && typeof row.routines === 'object') {
-      const routines = row.routines as Record<string, Routine>
-      Object.values(routines).forEach(r => storage.saveRoutine(r))
-    }
-
-    return true
+    return 'ok'
   } catch (_e) {
-    return false
-  }
-}
-
-// ─── Update payment status only ───────────────────────────────
-export async function syncPaymentToCloud(
-  userId: string,
-  plan: string,
-  stripeSessionId: string
-): Promise<void> {
-  try {
-    const user = storage.getUser()
-    if (!user) return
-
-    const updatedUser = { ...user, isPaid: true, plan, stripeSessionId }
-    await supabase.from('user_profiles').upsert(
-      {
-        id: userId,
-        email: updatedUser.email,
-        profile: updatedUser as unknown,
-        updated_at: new Date().toISOString(),
-      },
-      { onConflict: 'id' }
-    )
-  } catch (_e) {
-    // Silent fail
+    return 'error'
   }
 }
 
